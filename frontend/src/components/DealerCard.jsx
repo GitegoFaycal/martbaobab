@@ -5,15 +5,13 @@ import { recordConnection } from "../lib/connect";
 import { DEALER_TYPE_ICONS, DEALER_TYPES } from "../lib/dealerTypes";
 import { INDUSTRY_ICONS } from "../lib/industries";
 import { placeLabel } from "../lib/locations";
-import { whatsappLink } from "../lib/rwanda";
 import DemoBadge from "./DemoBadge";
-import WhatsAppIcon from "./WhatsAppIcon";
+import WhatsAppButton from "./WhatsAppButton";
 
 // A business card: cover photo, overlapping logo, and the ways to reach them.
 export default function DealerCard({ shop }) {
   const t = useT();
-  const whatsapp = whatsappLink(shop.whatsapp || shop.phone, t("dealers.prefill", { shop: shop.name }));
-  const reach = (channel) => recordConnection({ personId: shop.owner?.id, channel });
+  const about = { personId: shop.owner?.id };
   const SectorIcon = INDUSTRY_ICONS[shop.industry];
   const action = "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold";
 
@@ -45,10 +43,10 @@ export default function DealerCard({ shop }) {
         )}
         {shop.description && <p className="mt-2 line-clamp-2 text-sm text-gray-600">{shop.description}</p>}
 
-        <div className="mt-auto flex gap-2 pt-4">
-          {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" onClick={() => reach("WHATSAPP")} className={`${action} flex-1 bg-[#25D366] text-white hover:bg-[#1ebe5d]`}><WhatsAppIcon size={16} /> WhatsApp</a>}
-          {shop.phone && <a href={`tel:${shop.phone}`} onClick={() => reach("CALL")} aria-label={t("dealers.call", { shop: shop.name })} className={`${action} border border-blue-100 text-loco-navy hover:bg-loco-ice`}><Phone size={16} /></a>}
-          <Link to={`/shops/${shop.slug}`} className={`${action} ${whatsapp ? "" : "flex-1"} bg-loco-ice text-loco-navy hover:bg-loco-navy hover:text-white`}><Store size={16} /> {t("dealers.visit")}</Link>
+        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+          <WhatsAppButton phone={shop.whatsapp || shop.phone} message={t("dealers.prefill", { shop: shop.name })} about={about} className="w-full rounded-xl px-3 py-2.5 text-sm" />
+          {shop.phone && <a href={`tel:${shop.phone}`} onClick={() => recordConnection({ ...about, channel: "CALL" })} aria-label={t("dealers.call", { shop: shop.name })} className={`${action} border border-blue-100 text-loco-navy hover:bg-loco-ice`}><Phone size={16} /></a>}
+          <Link to={`/shops/${shop.slug}`} className={`${action} flex-1 bg-loco-ice text-loco-navy hover:bg-loco-navy hover:text-white`}><Store size={16} /> {t("dealers.visit")}</Link>
         </div>
       </div>
     </article>

@@ -1,6 +1,6 @@
 import { BadgeCheck, Eye, Link2, MapPin, Phone, Store } from "lucide-react";
 import DemoBadge from "../../components/DemoBadge";
-import WhatsAppIcon from "../../components/WhatsAppIcon";
+import WhatsAppButton from "../../components/WhatsAppButton";
 import { Link, useParams } from "react-router-dom";
 import ListingCard from "../../components/ListingCard";
 import { Breadcrumbs, Button, Container, EmptyState, Spinner } from "../../components/ui";
@@ -8,7 +8,7 @@ import useFetch from "../../hooks/useFetch";
 import { useI18n } from "../../i18n";
 import { formatDate } from "../../lib/format";
 import { recordConnection } from "../../lib/connect";
-import { formatPhoneForDisplay, whatsappLink } from "../../lib/rwanda";
+import { formatPhoneForDisplay } from "../../lib/rwanda";
 import { placeLabel } from "../../lib/locations";
 import { StaticMap } from "../../components/LeafletMap";
 
@@ -30,7 +30,6 @@ export default function ShopPage() {
   }
 
   const { shop, listings } = data;
-  const whatsapp = whatsappLink(shop.whatsapp || shop.phone, `Hello ${shop.name}, I found your shop on LOCO.`);
 
   return (
     <main className="min-h-[75vh] bg-loco-ice pb-12">
@@ -60,7 +59,7 @@ export default function ShopPage() {
               </div>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:w-52">
-              {whatsapp && <Button as="a" href={whatsapp} target="_blank" rel="noreferrer" variant="whatsapp" onClick={() => recordConnection({ personId: shop.owner?.id, channel: "WHATSAPP" })}><WhatsAppIcon size={18} /> WhatsApp</Button>}
+              <WhatsAppButton phone={shop.whatsapp || shop.phone} message={t("dealers.prefill", { shop: shop.name })} about={{ personId: shop.owner?.id }} dark className="rounded-xl px-5 py-3 text-base" />
               {shop.phone && <a href={`tel:${shop.phone}`} onClick={() => recordConnection({ personId: shop.owner?.id, channel: "CALL" })} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/70 bg-white/15 px-5 py-3 text-base font-bold text-white backdrop-blur hover:bg-white/30"><Phone size={17} /> {formatPhoneForDisplay(shop.phone)}</a>}
             </div>
           </div>

@@ -12,13 +12,13 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { apiRequest, fieldErrorsFrom } from "../../api/api";
 import DemoBadge from "../../components/DemoBadge";
 import JobCard from "../../components/JobCard";
-import WhatsAppIcon from "../../components/WhatsAppIcon";
+import WhatsAppButton from "../../components/WhatsAppButton";
 import { Badge, Breadcrumbs, Button, Container, EmptyState, Field, Input, Message, Spinner, Textarea } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
 import useFetch from "../../hooks/useFetch";
 import { useI18n } from "../../i18n";
 import { applicationStatus, formatDate, formatPay, jobTypeLabel, timeAgo } from "../../lib/format";
-import { formatPhoneForDisplay, whatsappLink } from "../../lib/rwanda";
+import { formatPhoneForDisplay } from "../../lib/rwanda";
 
 export default function JobDetailPage() {
   const { t, lang } = useI18n();
@@ -48,7 +48,6 @@ export default function JobDetailPage() {
   const { job, similar } = data;
   const myApplication = data.myApplication;
   const isEmployer = job.employer.id === user?.id;
-  const whatsapp = whatsappLink(job.contactPhone, `Hello, I saw your job "${job.title}" on LOCO.`);
   const statusLabel = t(`jobs.${job.status.toLowerCase()}`);
 
   function handleChange(event) {
@@ -171,7 +170,7 @@ export default function JobDetailPage() {
                 <h2 className="text-sm font-black text-loco-navy">{t("jobs.contactDirectly")}</h2>
                 <div className="mt-3 flex flex-col gap-2">
                   <Button as="a" href={`tel:${job.contactPhone}`} variant="outline" size="sm"><Phone size={15} /> {formatPhoneForDisplay(job.contactPhone)}</Button>
-                  {whatsapp && <Button as="a" href={whatsapp} target="_blank" rel="noreferrer" variant="whatsapp" size="sm"><WhatsAppIcon size={16} /> WhatsApp</Button>}
+                  <WhatsAppButton phone={job.contactPhone} message={t("jobs.prefill", { job: job.title })} about={{ personId: job.employer?.id }} />
                 </div>
               </section>
             )}

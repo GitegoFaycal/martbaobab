@@ -63,11 +63,12 @@ function useMatches(query, place, enabled) {
 
 // Dealers of a business sector: in the chosen place, or anywhere when `widen`
 // is set and the place has none.
-function useSector(industry, place, widen) {
+function useSector(hint, place, widen) {
+  const { key: industry = "", find: search = "" } = hint || {};
   const options = (enabled) => ({ enabled: Boolean(industry) && enabled });
-  const here = usePages("/shops", "shops", { ...place, near: nearFor(place), industry }, PER_PAGE, options(true));
+  const here = usePages("/shops", "shops", { ...place, near: nearFor(place), industry, search }, PER_PAGE, options(true));
   const empty = widen && here.ready && here.total === 0;
-  const everywhere = usePages("/shops", "shops", { near: nearFor(EMPTY_LOCATION), industry }, PER_PAGE, options(empty));
+  const everywhere = usePages("/shops", "shops", { near: nearFor(EMPTY_LOCATION), industry, search }, PER_PAGE, options(empty));
   const list = empty ? everywhere : here;
   return industry ? list : { ...list, ready: true };
 }
@@ -113,8 +114,8 @@ function Results({ query, place, onAllRwanda }) {
       {shops.total > 0 && <Section title={t("landing.dealers")} count={shops.total} list={shops}>{shops.items.map((shop) => <DealerCard key={shop.id} shop={shop} />)}</Section>}
       {people.total > 0 && <Section title={t("landing.people")} count={people.total} list={people}>{people.items.map((person) => <PersonCard key={person.id} person={person} />)}</Section>}
       {jobs.total > 0 && <Section title={t("nav.jobs")} count={jobs.total} list={jobs}>{jobs.items.map((job) => <JobCard key={job.id} job={job} />)}</Section>}
-      {first && <SectorSection industry={first} list={sectorOne} shown={shown} />}
-      {second && <SectorSection industry={second} list={sectorTwo} shown={shown} />}
+      {first && <SectorSection industry={first.key} list={sectorOne} shown={shown} />}
+      {second && <SectorSection industry={second.key} list={sectorTwo} shown={shown} />}
     </>
   );
 }

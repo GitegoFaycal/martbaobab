@@ -2,23 +2,14 @@ import { BadgeCheck, ImageOff, Link2, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useT } from "../i18n";
 import { discountPercent, formatRWF } from "../lib/format";
-import { recordConnection } from "../lib/connect";
-import { whatsappLink } from "../lib/rwanda";
 import DemoBadge from "./DemoBadge";
-import WhatsAppIcon from "./WhatsAppIcon";
+import WhatsAppButton from "./WhatsAppButton";
 
-export function listingWhatsapp(listing, t) {
-  const shop = listing.shop || {};
-  const phone = shop.whatsapp || shop.phone;
-  if (!phone) return null;
+export const listingPhone = (listing) => listing.shop?.whatsapp || listing.shop?.phone;
 
-  const message = t("listing.prefill", {
-    shop: shop.name || "",
-    item: listing.name,
-    price: formatRWF(listing.price),
-  });
-
-  return whatsappLink(phone, `${message}\n${window.location.origin}/listings/${listing.slug}`);
+export function listingMessage(listing, t) {
+  const message = t("listing.prefill", { shop: listing.shop?.name || "", item: listing.name, price: formatRWF(listing.price) });
+  return `${message}\n${window.location.origin}/listings/${listing.slug}`;
 }
 
 // Photo tile: the picture fills the card, the details and the WhatsApp
@@ -28,7 +19,6 @@ export default function ListingCard({ listing }) {
   const image = listing.images?.[0]?.url;
   const discount = discountPercent(listing.originalPrice, listing.price);
   const district = listing.district || listing.shop?.district;
-  const whatsapp = listingWhatsapp(listing, t);
   const connections = listing._count?.connections ?? 0;
 
   return (
@@ -72,22 +62,7 @@ export default function ListingCard({ listing }) {
         )}
 
         <div className="pointer-events-auto mt-2.5">
-          {whatsapp ? (
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => recordConnection({ listingId: listing.id, channel: "WHATSAPP" })}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-2 text-sm font-bold text-white hover:bg-[#1ebe5d]"
-            >
-              <WhatsAppIcon size={17} />
-              {t("listing.whatsappMe")}
-            </a>
-          ) : (
-            <Link to={`/listings/${listing.slug}`} className="flex w-full items-center justify-center rounded-xl border border-white/70 bg-white/15 py-2 text-sm font-bold text-white backdrop-blur hover:bg-white/30">
-              {t("listing.contactProvider")}
-            </Link>
-          )}
+          <WhatsAppButton phone={listingPhone(listing)} message={listingMessage(listing, t)} about={{ listingId: listing.id }} dark className="w-full rounded-xl px-3 py-2 text-sm" />
         </div>
       </div>
     </article>

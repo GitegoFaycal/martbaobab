@@ -8,33 +8,17 @@ import { Button, Container, Message, Spinner } from "../ui";
 import PlaceField from "../PlaceField";
 import DealersFeed from "./DealersFeed";
 
-const TONES = {
-  top: "bg-linear-to-br from-loco-navy to-loco-navy-dark text-white shadow-lg",
-  busy: "border border-blue-100 bg-white text-loco-navy shadow-sm",
-  empty: "border border-dashed border-blue-200 bg-white/50 text-loco-navy",
-};
-
-// One business sector. The two busiest get a wide, dark tile.
-function SectorTile({ industry, wide, delay, onOpen }) {
+// One business sector: solid icon, name and how many dealers it has.
+function SectorTile({ industry, delay, onOpen }) {
   const t = useT();
-  const { key, dealers, names } = industry;
+  const { key, dealers } = industry;
   const Icon = INDUSTRY_ICONS[key];
-  const top = wide && dealers > 0;
 
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(key)}
-      style={{ animationDelay: `${delay}ms` }}
-      className={`loco-tile group relative flex min-h-36 flex-col items-start overflow-hidden rounded-3xl p-4 text-left transition hover:-translate-y-1 hover:shadow-xl sm:p-5 ${TONES[top ? "top" : dealers ? "busy" : "empty"]} ${wide ? "col-span-2" : ""}`}
-    >
-      <Icon aria-hidden="true" strokeWidth={1.25} className={`absolute -bottom-5 -right-5 h-28 w-28 transition duration-500 group-hover:-rotate-6 group-hover:scale-110 ${top ? "text-white/10" : "text-loco-sky/15"}`} />
-      <span className="flex w-full items-start justify-between">
-        <span className={`grid h-10 w-10 place-items-center rounded-2xl ${top ? "bg-white/15 text-loco-sky" : "bg-loco-ice text-loco-blue"}`}><Icon size={20} /></span>
-        {dealers > 0 && <strong className="text-3xl font-black leading-none">{dealers}</strong>}
-      </span>
-      <strong className="relative mt-auto pt-4 text-base font-black leading-tight sm:text-lg">{t(`industries.${key}`)}</strong>
-      <span className={`relative mt-1 line-clamp-2 text-xs ${top ? "text-white/80" : "text-gray-600"}`}>{dealers ? names.join(" · ") : t("sectors.beFirst")}</span>
+    <button type="button" onClick={() => onOpen(key)} className="group flex min-h-36 flex-col items-center gap-3 bg-white px-1.5 py-5 text-center text-loco-navy transition hover:bg-loco-ice focus-visible:relative focus-visible:z-10">
+      <span style={{ animationDelay: `${delay}ms` }} className="loco-tile"><Icon aria-hidden="true" className="h-12 w-12 transition duration-300 group-hover:-translate-y-1 group-hover:text-loco-blue sm:h-14 sm:w-14" /></span>
+      <strong className="text-xs font-bold leading-tight sm:text-sm">{t(`industries.${key}`)}</strong>
+      {dealers > 0 && <span className="mt-auto whitespace-nowrap rounded-full bg-loco-ice px-2 py-0.5 text-[11px] font-bold text-loco-blue group-hover:bg-white">{t(dealers === 1 ? "dealers.countOne" : "dealers.count", { count: dealers })}</span>}
     </button>
   );
 }
@@ -43,7 +27,7 @@ function SectorTile({ industry, wide, delay, onOpen }) {
 export default function SectorsExplorer({ place, onPlaceChange, industry, onIndustryChange }) {
   const t = useT();
   const { district, sector, cell, village } = place;
-  const { data, loading, error } = useFetch(`/industries${buildQuery({ district, sector, cell, village })}`, { enabled: !industry });
+  const { data, loading, error } = useFetch(`/business-sectors${buildQuery({ district, sector, cell, village })}`, { enabled: !industry });
 
   if (industry) {
     return (
@@ -71,8 +55,6 @@ export default function SectorsExplorer({ place, onPlaceChange, industry, onIndu
     );
   }
 
-  const ranked = [...(data?.industries || [])].sort((a, b) => b.dealers - a.dealers);
-
   return (
     <Container className="py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -88,8 +70,8 @@ export default function SectorsExplorer({ place, onPlaceChange, industry, onIndu
       ) : !data ? (
         <Spinner label={t("common.loading")} />
       ) : (
-        <div className={`grid grid-cols-2 gap-3 transition sm:gap-4 lg:grid-cols-4 ${loading ? "opacity-60" : ""}`}>
-          {ranked.map((entry, index) => <SectorTile key={entry.key} industry={entry} wide={index < 2} delay={index * 35} onOpen={onIndustryChange} />)}
+        <div className={`grid grid-cols-3 gap-px overflow-hidden rounded-3xl border border-blue-100 bg-blue-100 shadow-sm transition lg:grid-cols-7 ${loading ? "opacity-60" : ""}`}>
+          {data.industries.map((entry, index) => <SectorTile key={entry.key} industry={entry} delay={index * 25} onOpen={onIndustryChange} />)}
         </div>
       )}
       {data?.unsorted > 0 && <p className="mt-4 text-sm text-gray-600">{t("sectors.unsorted", { count: data.unsorted })}</p>}

@@ -131,7 +131,7 @@ app.use("/api/jobs", writeRateLimit, jobRouter);
 app.use("/api/applications", applicationRouter);
 app.use("/api/people", peopleRoutes);
 app.use("/api/whereami", geoRoutes);
-app.get("/api/industries", publicCache(60), listIndustries);
+app.get("/api/business-sectors", publicCache(60), listIndustries);
 app.use("/api/connections", connectionRouter);
 app.use("/api/stats", statsRouter);
 app.use("/api/uploads", uploadRouter);

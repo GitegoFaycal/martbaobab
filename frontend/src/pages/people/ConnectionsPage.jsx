@@ -2,6 +2,7 @@ import { Link2, Phone } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar } from "../../components/PersonCard";
+import WhatsAppButton from "../../components/WhatsAppButton";
 import WhatsAppIcon from "../../components/WhatsAppIcon";
 import { Button, Container, EmptyState, Message, PageHeader, Spinner } from "../../components/ui";
 import useFetch from "../../hooks/useFetch";
@@ -49,7 +50,7 @@ export default function ConnectionsPage() {
               const other = tab === "asSeller" ? row.buyer : row.seller;
               const name = other?.name || t("connections.guest");
               return (
-                <li key={row.id} className="flex items-center gap-4 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+                <li key={row.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
                   {other ? (
                     <Link to={`/people/${other.id}`}><Avatar person={other} size="h-14 w-14" textSize="text-xl" /></Link>
                   ) : (
@@ -72,6 +73,7 @@ export default function ConnectionsPage() {
                       <span>· {timeAgo(row.createdAt, t)}</span>
                     </p>
                   </div>
+                  {other && <WhatsAppButton phone={other.whatsapp} message={`Muraho ${other.name}, I found your profile on LOCO.`} about={{ personId: other.id }} className="w-full rounded-xl px-3 py-2 text-sm sm:w-auto" />}
                   {row.listing?.images?.[0]?.url && (
                     <Link to={`/listings/${row.listing.slug}`} className="hidden h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-loco-ice sm:block">
                       <img src={row.listing.images[0].url} alt="" className="h-full w-full object-cover" />

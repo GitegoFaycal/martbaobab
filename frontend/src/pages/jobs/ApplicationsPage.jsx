@@ -1,6 +1,7 @@
 import { ClipboardList } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Badge, Button, Container, EmptyState, Message, PageHeader, Spinner } from "../../components/ui";
+import WhatsAppButton from "../../components/WhatsAppButton";
 import useFetch from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { applicationStatus, formatPay, jobTypeLabel, timeAgo } from "../../lib/format";
@@ -38,6 +39,7 @@ export default function ApplicationsPage() {
                   {application.status === "ACCEPTED" && (
                     <p className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-green-800">{t("applications.accepted", { phone: application.phone })}</p>
                   )}
+                  {job.status === "OPEN" && <WhatsAppButton phone={job.contactPhone} message={t("jobs.prefill", { job: job.title })} about={{ personId: job.employer?.id }} className="mt-3 rounded-xl px-3 py-2 text-sm" />}
                 </li>
               );
             })}

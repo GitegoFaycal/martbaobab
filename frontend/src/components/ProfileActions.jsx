@@ -4,9 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/api";
 import { useAuth } from "../context/AuthContext";
 import { useT } from "../i18n";
-import { recordConnection } from "../lib/connect";
-import { whatsappLink } from "../lib/rwanda";
-import WhatsAppIcon from "./WhatsAppIcon";
+import WhatsAppButton from "./WhatsAppButton";
 
 // The three actions every profile offers: WhatsApp me, Visit, Connect.
 export default function ProfileActions({ person, layout = "row", size = "sm", tone = "light" }) {
@@ -17,7 +15,6 @@ export default function ProfileActions({ person, layout = "row", size = "sm", to
   const [connected, setConnected] = useState(Boolean(person.connected));
   const [busy, setBusy] = useState(false);
 
-  const whatsapp = whatsappLink(person.whatsapp, `Muraho ${person.name}, I found your profile on LOCO.`);
   const visitTo = person.shop ? `/shops/${person.shop.slug}` : `/people/${person.id}`;
   const isSelf = user?.id === person.id;
 
@@ -44,17 +41,7 @@ export default function ProfileActions({ person, layout = "row", size = "sm", to
 
   return (
     <div className={wrap}>
-      {whatsapp ? (
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => recordConnection({ personId: person.id, channel: "WHATSAPP" })}
-          className={`${base} bg-[#25D366] text-white hover:bg-[#1ebe5d]`}
-        >
-          <WhatsAppIcon size={17} /> {t("listing.whatsappMe")}
-        </a>
-      ) : null}
+      <WhatsAppButton phone={person.whatsapp} message={`Muraho ${person.name}, I found your profile on LOCO.`} about={{ personId: person.id }} dark={tone === "dark"} className={`rounded-full ${pad}`} />
 
       <Link to={visitTo} className={`${base} ${tone === "dark" ? "border border-white/70 bg-white/15 text-white backdrop-blur hover:bg-white/30" : "border border-loco-navy bg-white text-loco-navy hover:bg-loco-ice"}`}>
         {person.shop ? <Store size={16} /> : <UserRound size={16} />}

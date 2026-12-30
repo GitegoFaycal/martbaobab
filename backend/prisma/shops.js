@@ -540,15 +540,14 @@ const SHOPS = [
 
 // Business sector (src/constants/industries.js) of each kind of shop above.
 const KINDS_BY_INDUSTRY = {
-  groceries: ["Supermarket", "Grocery store"],
-  electronics: ["Electronics and home appliances", "Electronics"],
-  fashion: ["Clothing shop", "Fashion store", "Clothing brand store", "Fashion house", "Men's suits and formal wear", "Women's fashion", "Clothing brand", "Tailoring and outfitters", "Fashion and accessories", "Jewellery", "Jewellery and accessories", "Fashion and shopping centre"],
+  agriculture: ["Dairy products", "Milk and dairy outlet", "Coffee roaster", "Rwandan coffee"],
+  trade: ["Supermarket", "Grocery store", "Bakery", "Bakery and café", "Pastry shop", "Butchery and deli", "Furniture and home decor", "Mattresses and foam products", "Glassware and kitchenware", "Home appliances and furniture", "Baby products"],
+  ict: ["Electronics and home appliances", "Electronics"],
+  construction: ["Hardware store", "Tools and hardware"],
+  energy: ["Water pumps, solar and hardware"],
+  personal: ["Nail and beauty salon", "Salon and spa", "Hair products and salon", "Natural hair salon and products"],
+  fashion: ["Clothing shop", "Fashion store", "Clothing brand store", "Fashion house", "Men's suits and formal wear", "Women's fashion", "Clothing brand", "Tailoring and outfitters", "Fashion and accessories", "Jewellery", "Jewellery and accessories", "Fashion and shopping centre", "Cosmetics shop", "Health and beauty store", "Natural hair products"],
   sports: ["Sportswear and equipment"],
-  beauty: ["Cosmetics shop", "Health and beauty store", "Nail and beauty salon", "Salon and spa", "Hair products and salon", "Natural hair salon and products", "Natural hair products"],
-  food: ["Coffee roaster", "Butchery and deli", "Bakery", "Bakery and café", "Pastry shop", "Dairy products", "Milk and dairy outlet", "Rwandan coffee"],
-  home: ["Furniture and home decor", "Mattresses and foam products", "Glassware and kitchenware", "Home appliances and furniture"],
-  hardware: ["Water pumps, solar and hardware", "Hardware store", "Tools and hardware"],
-  kids: ["Baby products"],
 };
 const industryOf = (kind) => Object.keys(KINDS_BY_INDUSTRY).find((key) => KINDS_BY_INDUSTRY[key].includes(kind)) || null;
 

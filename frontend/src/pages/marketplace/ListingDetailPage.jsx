@@ -1,9 +1,9 @@
 import { BadgeCheck, Eye, ImageOff, Link2, MapPin, Phone, Store } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import ListingCard, { listingWhatsapp } from "../../components/ListingCard";
+import ListingCard, { listingMessage, listingPhone } from "../../components/ListingCard";
 import DemoBadge from "../../components/DemoBadge";
-import WhatsAppIcon from "../../components/WhatsAppIcon";
+import WhatsAppButton from "../../components/WhatsAppButton";
 import { Badge, Breadcrumbs, Button, Container, EmptyState, Spinner } from "../../components/ui";
 import useFetch from "../../hooks/useFetch";
 import { useT } from "../../i18n";
@@ -36,7 +36,6 @@ export default function ListingDetailPage() {
   const soldOut = listing.type === "PRODUCT" && listing.stock != null && listing.stock <= 0;
   const isService = listing.type === "SERVICE";
   const district = listing.district || listing.shop?.district;
-  const whatsapp = listingWhatsapp(listing, t);
 
   const sectionPath = listing.condition === "USED" ? "/second-hand" : isService ? "/services" : "/shop";
   const sectionLabel = listing.condition === "USED" ? t("nav.secondHand") : isService ? t("nav.services") : t("nav.shop");
@@ -88,20 +87,7 @@ export default function ListingDetailPage() {
             {listing.description && <p className="mt-5 whitespace-pre-line leading-7 text-gray-700">{listing.description}</p>}
 
             <div className="mt-6 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/10 p-4">
-              {whatsapp ? (
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => recordConnection({ listingId: listing.id, channel: "WHATSAPP" })}
-                  className={`flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3.5 text-lg font-bold text-white hover:bg-[#1ebe5d] ${soldOut ? "opacity-60" : ""}`}
-                >
-                  <WhatsAppIcon size={22} />
-                  {t("listing.whatsappMe")}
-                </a>
-              ) : (
-                <p className="text-center text-sm font-semibold text-gray-600">{t("listing.contactProvider")}</p>
-              )}
+              <WhatsAppButton phone={listingPhone(listing)} message={listingMessage(listing, t)} about={{ listingId: listing.id }} size={22} className={`w-full rounded-xl px-5 py-3.5 text-lg ${soldOut ? "opacity-60" : ""}`} />
               <p className="mt-3 text-center text-sm text-gray-600">{t("listing.dealText")}</p>
               {(listing.sellerConnections ?? 0) > 0 && (
                 <p className="mt-2 inline-flex w-full items-center justify-center gap-1 text-center text-xs font-semibold text-loco-sky-dark">

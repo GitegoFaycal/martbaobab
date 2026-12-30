@@ -114,7 +114,7 @@ test("business sectors count active dealers, and shops filter by sector and cont
   const { token, id } = await signUp("SELLER");
   const body = { ...shopBody("Rulindo Tailor"), district: "Rulindo" };
   const count = async () => {
-    const { industries, unsorted } = (await call("GET", `/industries?district=Rulindo&t=${Math.random()}`)).json;
+    const { industries, unsorted } = (await call("GET", `/business-sectors?district=Rulindo&t=${Math.random()}`)).json;
     return { fashion: industries.find((i) => i.key === "fashion"), unsorted, size: industries.length };
   };
   const total = async (q) => (await call("GET", `/shops?district=Rulindo&t=${Math.random()}${q}`)).json.pagination.total;
@@ -126,7 +126,7 @@ test("business sectors count active dealers, and shops filter by sector and cont
   assert.equal((await call("PATCH", "/shops/me", { token, body: { ...body, industry: "fashion" } })).json.shop.industry, "fashion");
   // A form that does not know the field must not erase it.
   assert.equal((await call("PATCH", "/shops/me", { token, body })).json.shop.industry, "fashion");
-  assert.deepEqual(await count(), { fashion: { key: "fashion", dealers: 1, names: ["Rulindo Tailor"] }, unsorted: 0, size: 14 });
+  assert.deepEqual(await count(), { fashion: { key: "fashion", dealers: 1 }, unsorted: 0, size: 21 });
   assert.deepEqual([await total("&industry=fashion"), await total("&industry=food"), await total("&contact=1")], [1, 0, 1]);
 
   await prisma.shop.updateMany({ where: { ownerId: id }, data: { phone: null } });
@@ -158,6 +158,18 @@ test("search matches every word, in any order, in names and descriptions", async
   assert.deepEqual([await total("/listings?search=quokka%20charger"), await total("/listings?search=charger%20rocket")], [1, 0]);
   assert.deepEqual([await total("/jobs?search=keeper%20quokka"), await total("/people?search=quokka%20cheese")], [1, 1]);
   assert.equal(await total("/shops?search=quokka&contact=1"), 1);
+});
+
+test("connections show a public number, never a private one", async () => {
+  const seller = await signUp("SELLER");
+  const buyer = await signUp();
+  await call("POST", "/shops", { token: seller.token, body: { ...shopBody("Contact Shop"), whatsapp: "0788999111" } });
+  assert.equal((await call("POST", "/connections", { token: buyer.token, body: { personId: seller.id, channel: "CONNECT" } })).status, 201);
+  const [made] = (await call("GET", "/connections/mine", { token: buyer.token })).json.asBuyer;
+  assert.equal(made.seller.whatsapp, "+250788999111");
+  const [received] = (await call("GET", "/connections/mine", { token: seller.token })).json.asSeller;
+  assert.equal(received.buyer.whatsapp, null);
+  assert.ok(!("phone" in received.buyer) && !("phone" in made.seller) && !("shops" in made.seller));
 });
 
 test("changing the password ends other sessions but not this one", async () => {

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useT } from "../i18n";
 import { categoryImage } from "../lib/categoryImages";
 import DemoBadge from "./DemoBadge";
+import WhatsAppButton from "./WhatsAppButton";
 import { formatPay, jobTypeLabel, timeAgo } from "../lib/format";
 
 // Job as a photo tile: the type-of-work photo sits behind a dark fade,
@@ -40,6 +41,8 @@ export default function JobCard({ job, compact = false }) {
           <span className="truncate">{job.employer?.name}{job.category ? ` · ${job.category.name}` : ""}</span>
           {job._count?.applications > 0 && <span className="shrink-0 font-semibold">{t("jobs.applied", { count: job._count.applications })}</span>}
         </div>
+
+        {open && <WhatsAppButton phone={job.contactPhone} message={t("jobs.prefill", { job: job.title })} about={{ personId: job.employer?.id }} dark size={15} className="pointer-events-auto mt-3 rounded-xl px-3 py-2 text-xs" />}
       </div>
     </article>
   );

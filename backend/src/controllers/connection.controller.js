@@ -93,6 +93,26 @@ export const recordConnection = asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, counted: true });
 });
 
+const contactSelect = {
+  id: true,
+  name: true,
+  avatarUrl: true,
+  district: true,
+  headline: true,
+  phone: true,
+  shops: { select: { phone: true, whatsapp: true }, take: 1 },
+};
+
+// A number is passed on only when the person already shows it publicly, as a
+// dealer or with a public profile; other people's numbers stay private.
+function shapeContact(person) {
+  if (!person) return person;
+  const { phone, shops, ...rest } = person;
+  const [shop] = shops;
+  return { ...rest, whatsapp: shop || rest.headline ? shop?.whatsapp || shop?.phone || phone || null : null };
+}
+const shapeConnection = (row) => ({ ...row, seller: shapeContact(row.seller), buyer: shapeContact(row.buyer) });
+
 const connectionInclude = {
   listing: {
     select: {
@@ -103,8 +123,8 @@ const connectionInclude = {
       images: { orderBy: { position: "asc" }, take: 1 },
     },
   },
-  seller: { select: { id: true, name: true, avatarUrl: true, district: true, headline: true } },
-  buyer: { select: { id: true, name: true, avatarUrl: true, district: true } },
+  seller: { select: contactSelect },
+  buyer: { select: contactSelect },
 };
 
 // GET /api/connections/mine
@@ -128,8 +148,8 @@ export const listMyConnections = asyncHandler(async (req, res) => {
 
   return res.status(200).json({
     success: true,
-    asSeller: serialize(asSeller),
-    asBuyer: serialize(asBuyer),
+    asSeller: serialize(asSeller.map(shapeConnection)),
+    asBuyer: serialize(asBuyer.map(shapeConnection)),
     totals: { asSeller: sellerCount, asBuyer: buyerCount },
   });
 });

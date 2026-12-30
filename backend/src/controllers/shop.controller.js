@@ -83,25 +83,20 @@ export const listShops = asyncHandler(async (req, res) => {
   });
 });
 
-// GET /api/industries[?district&sector&cell&village] -> dealers per business
-// sector in that place, with a few names. `unsorted` have not chosen one.
+// GET /api/business-sectors[?district&sector&cell&village] -> dealers per
+// business sector in that place. `unsorted` have not chosen one.
 export const listIndustries = asyncHandler(async (req, res) => {
-  const shops = await prisma.shop.findMany({
+  const rows = await prisma.shop.groupBy({
+    by: ["industry"],
     where: { owner: { active: true }, ...placeWhere(req.query) },
-    select: { name: true, industry: true },
-    orderBy: [{ verified: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+    _count: { _all: true },
   });
 
-  const industries = new Map(INDUSTRIES.map((key) => [key, { key, dealers: 0, names: [] }]));
-  let unsorted = 0;
-  for (const { name, industry } of shops) {
-    const entry = industries.get(industry);
-    if (!entry) { unsorted += 1; continue; }
-    entry.dealers += 1;
-    if (entry.names.length < 3) entry.names.push(name);
-  }
+  const counts = new Map(rows.map((row) => [row.industry, row._count._all]));
+  const industries = INDUSTRIES.map((key) => ({ key, dealers: counts.get(key) || 0 }));
+  const unsorted = rows.reduce((sum, row) => (INDUSTRIES.includes(row.industry) ? sum : sum + row._count._all), 0);
 
-  return res.status(200).json({ success: true, industries: [...industries.values()], unsorted });
+  return res.status(200).json({ success: true, industries, unsorted });
 });
 
 export const getShop = asyncHandler(async (req, res) => {
