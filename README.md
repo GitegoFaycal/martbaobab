@@ -134,9 +134,9 @@ Create two Vercel projects from this repository.
 
 - Root directory: `frontend`
 - Framework preset: Vite
-- `VITE_API_URL` is optional. `frontend/.env.production` already points at the production API; set the variable in Vercel only to override it
+- `VITE_API_URL` should stay unset: the site calls its own `/api`, which `frontend/vercel.json` forwards to the backend. If the backend project is renamed, update the address there
 
-Authentication uses a `SameSite=None; Secure` cookie in production, so both projects must be served over HTTPS.
+The login cookie belongs to the frontend address, so it also works in browsers that block third-party cookies.
 
 ## Checks
 
