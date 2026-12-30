@@ -531,6 +531,8 @@ export default {
   },
 
   dealers: {
+    connectWith: "Entrez en contact avec :",
+    connectKinds: "commissionnaires, fournisseurs, détaillants, industries",
     searchPh: "Rechercher un vendeur...",
     reachable: "Contact direct",
     count: "{count} vendeurs",

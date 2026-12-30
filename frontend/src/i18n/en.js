@@ -531,6 +531,8 @@ export default {
   },
 
   dealers: {
+    connectWith: "Connect with:",
+    connectKinds: "commissionaires, suppliers, retailers, industries",
     searchPh: "Search dealers...",
     reachable: "Direct contact",
     count: "{count} dealers",

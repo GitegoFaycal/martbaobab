@@ -57,6 +57,7 @@ export default function HomePage() {
       <div className="bg-white">
         <Container className="pb-4 pt-5">
           <h1 className="text-xl font-black leading-tight text-loco-navy sm:text-2xl">{t("landing.headline")}</h1>
+          {tab === "dealers" && <p className="mt-2 text-sm text-gray-600 sm:text-base"><strong className="text-loco-navy">{t("dealers.connectWith")}</strong> {t("dealers.connectKinds")}</p>}
         </Container>
       </div>
 

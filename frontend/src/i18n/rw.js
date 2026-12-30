@@ -531,6 +531,8 @@ export default {
   },
 
   dealers: {
+    connectWith: "Huza na:",
+    connectKinds: "abakomisiyoneri, abaranguza, abadandaza, inganda",
     searchPh: "Shakisha umucuruzi...",
     reachable: "Bafite telefoni",
     count: "Abacuruzi {count}",
