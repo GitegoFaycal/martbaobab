@@ -573,7 +573,7 @@ export default {
     title: "Ibyabonetse kuri “{query}”",
     none: "Nta gihuye neza na “{query}”",
     maybe: "Aba bacuruzi bashobora kuba babifite. Babaze.",
-    noneIn: "Nta cyabonetse muri {place}. Gerageza u Rwanda hose cyangwa andi magambo.",
+    widened: "Nta cyabonetse muri {place}; ibi ni ibyo mu Rwanda hose.",
     noneText: "Reba niba wanditse neza cyangwa ukoreshe ijambo ryoroshye.",
     rwanda: "U Rwanda hose",
     allRwanda: "Shakisha mu Rwanda hose",

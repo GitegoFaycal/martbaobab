@@ -45,28 +45,52 @@ function SectorSection({ industry, list, shown }) {
   );
 }
 
+// The four lists that match the words themselves.
+function useMatches(query, place, enabled) {
+  const near = nearFor(place);
+  const filters = { ...place, near, search: query };
+  const shops = usePages("/shops", "shops", filters, PER_PAGE, { enabled });
+  const products = usePages("/listings", "listings", filters, PER_PAGE, { enabled });
+  const people = usePages("/people", "people", filters, PER_PAGE, { enabled });
+  const jobs = usePages("/jobs", "jobs", { district: place.district, near, search: query }, PER_PAGE, { enabled });
+  const lists = [shops, products, people, jobs];
+  return {
+    shops, products, people, jobs, lists,
+    ready: lists.every((list) => list.ready),
+    total: lists.reduce((sum, list) => sum + list.total, 0),
+  };
+}
+
+// Dealers of a business sector: in the chosen place, or anywhere when `widen`
+// is set and the place has none.
+function useSector(industry, place, widen) {
+  const options = (enabled) => ({ enabled: Boolean(industry) && enabled });
+  const here = usePages("/shops", "shops", { ...place, near: nearFor(place), industry }, PER_PAGE, options(true));
+  const empty = widen && here.ready && here.total === 0;
+  const everywhere = usePages("/shops", "shops", { near: nearFor(EMPTY_LOCATION), industry }, PER_PAGE, options(empty));
+  const list = empty ? everywhere : here;
+  return industry ? list : { ...list, ready: true };
+}
+
 function Results({ query, place, onAllRwanda }) {
   const t = useT();
-  const filters = { ...place, near: nearFor(place) };
-  const matching = { ...filters, search: query };
   const [first, second] = industriesFor(query, (key) => t(`industries.${key}`));
 
-  const shops = usePages("/shops", "shops", matching, PER_PAGE);
-  const products = usePages("/listings", "listings", matching, PER_PAGE);
-  const people = usePages("/people", "people", matching, PER_PAGE);
-  const jobs = usePages("/jobs", "jobs", { district: place.district, near: filters.near, search: query }, PER_PAGE);
-  const sectorOne = usePages("/shops", "shops", { ...filters, industry: first }, PER_PAGE, { enabled: Boolean(first) });
-  const sectorTwo = usePages("/shops", "shops", { ...filters, industry: second }, PER_PAGE, { enabled: Boolean(second) });
+  // Nothing in the chosen place: look in the whole country without being asked,
+  // because the place is often only a guess.
+  const here = useMatches(query, place, true);
+  const widen = Boolean(place.district) && here.ready && here.total === 0;
+  const everywhere = useMatches(query, EMPTY_LOCATION, widen);
+  const { shops, products, people, jobs, lists, total } = widen ? everywhere : here;
+  const sectorOne = useSector(first, place, widen);
+  const sectorTwo = useSector(second, place, widen);
 
-  const direct = [shops, products, people, jobs];
-  const all = [...direct, sectorOne, sectorTwo];
-  const total = direct.reduce((sum, list) => sum + list.total, 0);
   const nearby = sectorOne.total + sectorTwo.total;
   const shown = new Set(shops.items.map((shop) => shop.id));
-  const waiting = all.some((list) => list.loading && !list.items.length);
-  const error = all.find((list) => list.error)?.error;
+  const waiting = !here.ready || (widen && !everywhere.ready) || !sectorOne.ready || !sectorTwo.ready;
+  const error = [...lists, sectorOne, sectorTwo].find((list) => list.error)?.error;
   const where = place.district ? locationLabel(place) : t("search.rwanda");
-  const everywhere = place.district ? <Button variant="outline" size="sm" onClick={onAllRwanda}>{t("search.allRwanda")}</Button> : null;
+  const widenButton = place.district && !widen ? <Button variant="outline" size="sm" onClick={onAllRwanda}>{t("search.allRwanda")}</Button> : null;
 
   if (waiting) return <div className="mt-8"><Spinner label={t("common.searching")} /></div>;
 
@@ -74,14 +98,14 @@ function Results({ query, place, onAllRwanda }) {
     <>
       {error && <Message className="mt-6">{error}</Message>}
       {total + nearby === 0 ? (
-        !error && <div className="mt-8"><EmptyState icon={SearchX} title={t("search.none", { query })} description={t(place.district ? "search.noneIn" : "search.noneText", { place: where })} action={everywhere} /></div>
+        !error && <div className="mt-8"><EmptyState icon={SearchX} title={t("search.none", { query })} description={t("search.noneText")} /></div>
       ) : (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div aria-live="polite">
             <h1 className="text-2xl font-black text-loco-navy">{total ? t("search.title", { query }) : t("search.none", { query })}</h1>
-            <p className="mt-1 text-sm text-gray-600">{total ? where : t("search.maybe")}</p>
+            <p className="mt-1 text-sm text-gray-600">{!total ? t("search.maybe") : widen ? t("search.widened", { place: where }) : where}</p>
           </div>
-          {everywhere}
+          {widenButton}
         </div>
       )}
 

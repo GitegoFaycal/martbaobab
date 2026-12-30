@@ -573,7 +573,7 @@ export default {
     title: "Results for “{query}”",
     none: "No exact match for “{query}”",
     maybe: "These dealers may have it. Ask them directly.",
-    noneIn: "Nothing found in {place}. Try all of Rwanda or other words.",
+    widened: "Nothing in {place}, so these are from all of Rwanda.",
     noneText: "Check the spelling or try a simpler word.",
     rwanda: "All of Rwanda",
     allRwanda: "Search all of Rwanda",

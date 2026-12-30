@@ -24,6 +24,7 @@ export default function usePages(path, field, filters, perPage, { enabled = true
     items,
     loading,
     error,
+    ready: Boolean(data || error),
     total: data?.pagination?.total ?? 0,
     hasMore: page < (data?.pagination?.totalPages ?? 1),
     showMore: () => setAsked({ key, page: page + 1 }),

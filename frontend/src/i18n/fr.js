@@ -573,7 +573,7 @@ export default {
     title: "Résultats pour « {query} »",
     none: "Aucun résultat exact pour « {query} »",
     maybe: "Ces vendeurs l'ont peut-être. Demandez-leur directement.",
-    noneIn: "Rien trouvé à {place}. Essayez tout le Rwanda ou d'autres mots.",
+    widened: "Rien à {place} : voici les résultats de tout le Rwanda.",
     noneText: "Vérifiez l'orthographe ou essayez un mot plus simple.",
     rwanda: "Tout le Rwanda",
     allRwanda: "Chercher dans tout le Rwanda",
