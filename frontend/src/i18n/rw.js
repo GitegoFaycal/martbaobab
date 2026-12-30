@@ -530,9 +530,24 @@ export default {
     perListing: "Abavuganye",
   },
 
+  dealerTypes: {
+    commissionaire: "Umukomisiyoneri",
+    supplier: "Umuranguza",
+    retailer: "Umudandaza",
+    industry: "Uruganda",
+  },
+
+  dealerTypesMany: {
+    commissionaire: "Abakomisiyoneri",
+    supplier: "Abaranguza",
+    retailer: "Abadandaza",
+    industry: "Inganda",
+  },
+
   dealers: {
     connectWith: "Huza na:",
-    connectKinds: "abakomisiyoneri, abaranguza, abadandaza, inganda",
+    noneType: "{type}: nta n'umwe uraboneka hano",
+    noneTypeText: "Ni byo ukora? Fungura iduka ryawe ube uwa mbere.",
     searchPh: "Shakisha umucuruzi...",
     reachable: "Bafite telefoni",
     count: "Abacuruzi {count}",

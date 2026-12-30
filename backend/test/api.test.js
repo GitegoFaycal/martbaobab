@@ -135,6 +135,19 @@ test("business sectors count active dealers, and shops filter by sector and cont
   assert.equal((await count()).fashion.dealers, 0);
 });
 
+test("a dealer can be of several types, and lists filter by type", async () => {
+  const { token } = await signUp("SELLER");
+  const body = { ...shopBody("Nyanza Mills"), district: "Nyanza" };
+  const total = async (type) => (await call("GET", `/shops?district=Nyanza&dealerType=${type}`)).json.pagination.total;
+  assert.equal((await call("POST", "/shops", { token, body: { ...body, dealerTypes: ["wizard"] } })).status, 400);
+  const made = await call("POST", "/shops", { token, body: { ...body, dealerTypes: ["industry", "supplier", "supplier"] } });
+  assert.deepEqual(made.json.shop.dealerTypes, ["industry", "supplier"]);
+  assert.deepEqual([await total("industry"), await total("supplier"), await total("retailer")], [1, 1, 0]);
+  // A form that does not know the field must not erase it; an empty list does.
+  assert.deepEqual((await call("PATCH", "/shops/me", { token, body })).json.shop.dealerTypes, ["industry", "supplier"]);
+  assert.deepEqual((await call("PATCH", "/shops/me", { token, body: { ...body, dealerTypes: [] } })).json.shop.dealerTypes, []);
+});
+
 test("search matches every word, in any order, in names and descriptions", async () => {
   const { token } = await signUp("SELLER");
   await call("POST", "/shops", { token, body: { ...shopBody("Quokka Traders"), description: "Fresh zebu milk and cheese" } });

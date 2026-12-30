@@ -2,6 +2,7 @@ import { BadgeCheck, MapPin, Phone, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useT } from "../i18n";
 import { recordConnection } from "../lib/connect";
+import { DEALER_TYPE_ICONS, DEALER_TYPES } from "../lib/dealerTypes";
 import { INDUSTRY_ICONS } from "../lib/industries";
 import { placeLabel } from "../lib/locations";
 import { whatsappLink } from "../lib/rwanda";
@@ -34,6 +35,14 @@ export default function DealerCard({ shop }) {
         </h3>
         <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-gray-500"><MapPin size={13} className="shrink-0 text-loco-blue" /><span className="truncate">{placeLabel(shop)}</span></p>
         {SectorIcon && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-gray-500"><SectorIcon size={13} className="shrink-0 text-loco-blue" /><span className="truncate">{t(`industries.${shop.industry}`)}</span></p>}
+        {shop.dealerTypes?.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {DEALER_TYPES.filter((key) => shop.dealerTypes.includes(key)).map((key) => {
+              const Icon = DEALER_TYPE_ICONS[key];
+              return <li key={key} className="inline-flex items-center gap-1 rounded-full bg-loco-ice px-2.5 py-1 text-[11px] font-bold text-loco-navy"><Icon size={12} className="text-loco-blue" /> {t(`dealerTypes.${key}`)}</li>;
+            })}
+          </ul>
+        )}
         {shop.description && <p className="mt-2 line-clamp-2 text-sm text-gray-600">{shop.description}</p>}
 
         <div className="mt-auto flex gap-2 pt-4">

@@ -552,6 +552,9 @@ const KINDS_BY_INDUSTRY = {
 };
 const industryOf = (kind) => Object.keys(KINDS_BY_INDUSTRY).find((key) => KINDS_BY_INDUSTRY[key].includes(kind)) || null;
 
+// Kinds that plainly are retailers; the others are left for the owner to say.
+const RETAILERS = ["Supermarket", "Grocery store", "Electronics and home appliances", "Electronics", "Clothing shop", "Fashion store", "Clothing brand store", "Men's suits and formal wear", "Women's fashion", "Fashion and accessories", "Jewellery", "Jewellery and accessories", "Sportswear and equipment", "Cosmetics shop", "Health and beauty store", "Furniture and home decor", "Glassware and kitchenware", "Home appliances and furniture", "Hardware store", "Tools and hardware", "Baby products", "Natural hair products", "Bakery", "Bakery and café", "Pastry shop", "Butchery and deli"];
+
 // Gives a shop its bundled cover and logo when it has none yet.
 async function seedShopImages(db, shop) {
   const data = {};
@@ -613,6 +616,7 @@ export async function seedShops(db = prisma) {
         slug: entry.slug,
         description: entry.description,
         industry: industryOf(entry.kind),
+        dealerTypes: RETAILERS.includes(entry.kind) ? ["retailer"] : [],
         phone: normalizePhone(entry.phone),
         whatsapp: normalizePhone(entry.whatsapp),
         city: entry.district,

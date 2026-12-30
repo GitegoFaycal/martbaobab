@@ -530,9 +530,24 @@ export default {
     perListing: "Contacts",
   },
 
+  dealerTypes: {
+    commissionaire: "Commissionnaire",
+    supplier: "Fournisseur",
+    retailer: "Détaillant",
+    industry: "Industrie",
+  },
+
+  dealerTypesMany: {
+    commissionaire: "Commissionnaires",
+    supplier: "Fournisseurs",
+    retailer: "Détaillants",
+    industry: "Industries",
+  },
+
   dealers: {
     connectWith: "Entrez en contact avec :",
-    connectKinds: "commissionnaires, fournisseurs, détaillants, industries",
+    noneType: "{type} : personne ici pour le moment",
+    noneTypeText: "C'est votre activité ? Ouvrez votre boutique et soyez le premier.",
     searchPh: "Rechercher un vendeur...",
     reachable: "Contact direct",
     count: "{count} vendeurs",

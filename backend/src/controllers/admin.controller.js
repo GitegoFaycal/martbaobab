@@ -144,6 +144,7 @@ const adminShopSelect = {
   logoUrl: true,
   coverUrl: true,
   industry: true,
+  dealerTypes: true,
   phone: true,
   whatsapp: true,
   district: true,

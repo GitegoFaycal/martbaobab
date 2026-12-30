@@ -18,6 +18,7 @@ const shopSelect = {
   slug: true,
   description: true,
   industry: true,
+  dealerTypes: true,
   logoUrl: true,
   coverUrl: true,
   phone: true,
@@ -45,6 +46,7 @@ export const listShops = asyncHandler(async (req, res) => {
     ...placeWhere(req.query),
     AND: everyWord(search, (contains) => [{ name: contains }, { description: contains }]),
     ...(req.query.industry ? { industry: String(req.query.industry) } : {}),
+    ...(req.query.dealerType ? { dealerTypes: { has: String(req.query.dealerType) } } : {}),
     // ?contact=1: only shops that can be messaged.
     ...(req.query.contact ? { OR: [{ whatsapp: { not: null } }, { phone: { not: null } }] } : {}),
   };

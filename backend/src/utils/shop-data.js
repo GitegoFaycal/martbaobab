@@ -13,8 +13,9 @@ export function shopData(body) {
   return {
     name: body.name,
     description: body.description || null,
-    // Left as it is when the form did not send it.
+    // These two are left as they are when the form did not send them.
     industry: body.industry === undefined ? undefined : body.industry || null,
+    dealerTypes: body.dealerTypes && [...new Set(body.dealerTypes)],
     phone: normalizePhone(body.phone),
     whatsapp: normalizePhone(body.whatsapp),
     district: body.district,

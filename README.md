@@ -105,7 +105,7 @@ All routes are under `/api`. "cookie" means the httpOnly session cookie set at l
 | PATCH | /accounts/profile, /accounts/change-password | cookie |
 | POST | /accounts/forgot-password, /accounts/reset-password | none |
 | GET | /categories?kind=GOODS,SERVICES,JOBS · /locations | none |
-| GET | /shops · /shops/:slug | none |
+| GET | /shops?industry&dealerType&contact&district&sector&cell&village · /shops/:slug | none |
 | GET, POST, PATCH | /shops/me · /shops · /shops/me | seller |
 | GET | /shops, /listings, /people and /jobs accept `search`: every word must match (the site's /search page combines them) | none |
 | GET | /listings?search&category&district&sector&cell&village&condition&type&minPrice&maxPrice&sort&page · /listings/:slug | none |

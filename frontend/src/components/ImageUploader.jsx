@@ -200,7 +200,7 @@ export function SingleImageUploader({ value, onChange, label, shape = "square", 
   return (
     <div>
       {label && <p className="mb-2 text-sm font-bold text-loco-ink">{label}</p>}
-      <div className="flex items-center gap-4">
+      <div className={`flex gap-4 ${shape === "wide" ? "flex-col gap-y-2" : "items-center"}`}>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}

@@ -530,9 +530,24 @@ export default {
     perListing: "Connections",
   },
 
+  dealerTypes: {
+    commissionaire: "Commissionaire",
+    supplier: "Supplier",
+    retailer: "Retailer",
+    industry: "Industry",
+  },
+
+  dealerTypesMany: {
+    commissionaire: "Commissionaires",
+    supplier: "Suppliers",
+    retailer: "Retailers",
+    industry: "Industries",
+  },
+
   dealers: {
     connectWith: "Connect with:",
-    connectKinds: "commissionaires, suppliers, retailers, industries",
+    noneType: "{type}: none here yet",
+    noneTypeText: "Is this what you do? Open your shop and be the first.",
     searchPh: "Search dealers...",
     reachable: "Direct contact",
     count: "{count} dealers",

@@ -20,6 +20,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import useFetch from "../../hooks/useFetch";
 import { useT } from "../../i18n";
+import { DEALER_TYPES } from "../../lib/dealerTypes";
 import { INDUSTRIES } from "../../lib/industries";
 import { formatPhoneForDisplay } from "../../lib/rwanda";
 
@@ -40,6 +41,7 @@ export default function ShopFormPage({ admin = false }) {
     name: "",
     description: "",
     industry: "",
+    dealerTypes: [],
     phone: admin ? "" : formatPhoneForDisplay(user?.phone) || "",
     whatsapp: "",
     district: admin ? "" : user?.district || "",
@@ -63,6 +65,7 @@ export default function ShopFormPage({ admin = false }) {
         name: existing.name || "",
         description: existing.description || "",
         industry: existing.industry || "",
+        dealerTypes: existing.dealerTypes || [],
         phone: formatPhoneForDisplay(existing.phone) || "",
         whatsapp: formatPhoneForDisplay(existing.whatsapp) || "",
         district: existing.district || "",
@@ -82,6 +85,10 @@ export default function ShopFormPage({ admin = false }) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: "" }));
+  }
+
+  function toggleDealerType(key) {
+    setForm((current) => ({ ...current, dealerTypes: current.dealerTypes.includes(key) ? current.dealerTypes.filter((other) => other !== key) : [...current.dealerTypes, key] }));
   }
 
   async function handleSubmit(event) {
@@ -141,7 +148,7 @@ export default function ShopFormPage({ admin = false }) {
               </fieldset>
             )}
 
-            <div className="grid gap-5 sm:grid-cols-[auto_1fr]">
+            <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
               <SingleImageUploader label={t("upload.logo")} value={form.logoUrl} onChange={(logoUrl) => setForm((c) => ({ ...c, logoUrl }))} shape="round" />
               <SingleImageUploader label={t("upload.cover")} value={form.coverUrl} onChange={(coverUrl) => setForm((c) => ({ ...c, coverUrl }))} shape="wide" />
             </div>
@@ -156,6 +163,18 @@ export default function ShopFormPage({ admin = false }) {
                 {INDUSTRIES.map((key) => <option key={key} value={key}>{t(`industries.${key}`)}</option>)}
               </Select>
             </Field>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold">What kind of dealer? <span className="font-normal text-gray-500">(optional, choose all that fit)</span></legend>
+              <div className="flex flex-wrap gap-2">
+                {DEALER_TYPES.map((key) => (
+                  <label key={key} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-blue-100 px-4 py-2 text-sm font-semibold hover:bg-loco-ice has-checked:border-loco-blue has-checked:bg-loco-ice">
+                    <input type="checkbox" checked={form.dealerTypes.includes(key)} onChange={() => toggleDealerType(key)} className="accent-loco-blue" /> {t(`dealerTypes.${key}`)}
+                  </label>
+                ))}
+              </div>
+              {errors.dealerTypes && <p className="mt-1 text-sm text-red-600">{errors.dealerTypes}</p>}
+            </fieldset>
 
             <Field label="What does the shop sell?" htmlFor="description" optional error={errors.description}>
               <Textarea id="description" name="description" rows={4} value={form.description} onChange={handleChange} placeholder="Groceries, drinks and airtime. Open every day 6am to 10pm. Moto delivery in Kimironko." />
