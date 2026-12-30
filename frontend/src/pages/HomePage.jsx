@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Hero from "../components/Hero";
-import HomeTabs from "../components/home/HomeTabs";
+import DealersFeed from "../components/home/DealersFeed";
+import HomeTabs, { HOME_TABS } from "../components/home/HomeTabs";
 import PeopleFeed from "../components/home/PeopleFeed";
+import SectorsExplorer from "../components/home/SectorsExplorer";
 import {
   CategoryStrip,
   HowItWorks,
@@ -21,11 +23,10 @@ import { getSavedLocation, locationLabel, saveLocation } from "../lib/locations"
 
 const TAB_KEY = "loco.homeTab";
 
-function initialTab(param) {
-  if (param === "market" || param === "people") return param;
+function savedTab() {
   try {
     const saved = localStorage.getItem(TAB_KEY);
-    if (saved === "market" || saved === "people") return saved;
+    if (HOME_TABS.includes(saved)) return saved;
   } catch {
     // Storage unavailable.
   }
@@ -35,7 +36,8 @@ function initialTab(param) {
 export default function HomePage() {
   const t = useT();
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState(() => initialTab(params.get("tab")));
+  const [ownTab, setTab] = useState(savedTab);
+  const tab = HOME_TABS.includes(params.get("tab")) ? params.get("tab") : ownTab;
 
   useEffect(() => {
     try {
@@ -73,17 +75,19 @@ export default function HomePage() {
 
   return (
     <main className="bg-loco-ice">
-      {tab === "people" ? (
-        <PeopleFeed toolbar={<HomeTabs active={tab} onChange={changeTab} />} place={place} onPlaceChange={changePlace} locator={<UseMyLocation place={place} onChange={changePlace} />} />
-      ) : (
+      <div className="bg-white">
+        <Container className="flex flex-col gap-3 pb-4 pt-5 lg:flex-row lg:items-center lg:justify-between">
+          <HomeTabs active={tab} onChange={changeTab} />
+          <UseMyLocation place={place} onChange={changePlace} />
+        </Container>
+      </div>
+
+      {tab === "people" && <PeopleFeed place={place} onPlaceChange={changePlace} />}
+      {tab === "dealers" && <DealersFeed place={place} onPlaceChange={changePlace} />}
+      {tab === "sectors" && <SectorsExplorer place={place} onPlaceChange={changePlace} onOpen={changeTab} />}
+      {tab === "market" && (
         <>
-          <div className="bg-white">
-            <Container className="flex flex-col gap-4 pb-6 pt-5 lg:flex-row lg:items-center">
-              <HomeTabs active={tab} onChange={changeTab} />
-              <div className="min-w-0 flex-1"><Hero place={place} onPlaceChange={changePlace} /></div>
-            </Container>
-            <Container className="pb-5"><UseMyLocation place={place} onChange={changePlace} /></Container>
-          </div>
+          <div className="bg-white"><Container className="pb-5"><Hero place={place} onPlaceChange={changePlace} /></Container></div>
           <PillarStrip />
           <CategoryStrip kind="GOODS" basePath="/shop" eyebrow={t("home.browseLocally")} title={t("landing.marketTitle")} />
           <ListingStrip

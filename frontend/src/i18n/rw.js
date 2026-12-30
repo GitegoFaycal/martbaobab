@@ -533,7 +533,35 @@ export default {
     perListing: "Abavuganye",
   },
 
+  dealers: {
+    searchPh: "Shakisha umucuruzi...",
+    reachable: "Bafite telefoni",
+    count: "Abacuruzi {count}",
+    none: "Nta mucuruzi uhari ubu",
+    noneText: "Gerageza ahandi hantu cyangwa irindi jambo.",
+    showMore: "Erekana abandi bacuruzi",
+    visit: "Sura",
+    call: "Hamagara {shop}",
+    prefill: "Muraho {shop}, nababonye kuri LOCO.",
+  },
+
+  sectors: {
+    title: "Reba u Rwanda ukurikije imirenge",
+    titleIn: "Imirenge ya {district}",
+    text: "Kanda ku karere urebe imirenge yako. Uruziga runini rusobanura ibikorwa byinshi.",
+    textIn: "Kanda ku murenge urebe abahakorera.",
+    allRwanda: "U Rwanda hose",
+    dealers: "Abacuruzi",
+    people: "Abantu",
+    jobs: "Imirimo ihari",
+    active: "{count} bahakorera",
+    beFirst: "Ba uwa mbere hano",
+    unplaced: "Abandi {count} bo muri aka karere ntibarahitamo umurenge.",
+  },
+
   landing: {
+    dealers: "Abacuruzi",
+    sectors: "Imirenge",
     visitBusiness: "Sura ubucuruzi",
     visitProfile: "Reba umwirondoro",
     connect: "Huza",

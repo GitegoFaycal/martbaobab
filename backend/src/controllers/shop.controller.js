@@ -43,6 +43,8 @@ export const listShops = asyncHandler(async (req, res) => {
     ...(search
       ? { name: { contains: String(search), mode: "insensitive" } }
       : {}),
+    // ?contact=1: only shops that can be messaged.
+    ...(req.query.contact ? { OR: [{ whatsapp: { not: null } }, { phone: { not: null } }] } : {}),
   };
 
   const near = parseNear(req.query);

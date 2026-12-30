@@ -54,6 +54,20 @@ export function snapDistrict(lat, lng) {
   };
 }
 
+// The districts of Rwanda, or the sectors of one district, with centre points.
+// A sector without its own centre point gets the middle of its cells.
+export function areasOf(district) {
+  if (!district) return centroids.districts.map(({ name, lat, lng }) => ({ name, lat, lng }));
+  const areas = new Map(centroids.sectors.filter((s) => s.district === district).map(({ name, lat, lng }) => [name, { name, lat, lng }]));
+  const cells = centroids.cells.filter((c) => c.district === district && !areas.has(c.sector));
+  for (const name of new Set(cells.map((c) => c.sector))) {
+    const own = cells.filter((c) => c.sector === name);
+    const mean = (key) => own.reduce((sum, c) => sum + c[key], 0) / own.length;
+    areas.set(name, { name, lat: mean("lat"), lng: mean("lng") });
+  }
+  return [...areas.values()];
+}
+
 export function placeCentre(place = {}) {
   if (place.cell) {
     const hit = centroids.cells.find((c) => c.district === place.district && c.sector === place.sector && c.name === place.cell);

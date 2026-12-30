@@ -533,7 +533,35 @@ export default {
     perListing: "Connections",
   },
 
+  dealers: {
+    searchPh: "Search dealers by name...",
+    reachable: "Direct contact",
+    count: "{count} dealers",
+    none: "No dealers here yet",
+    noneText: "Try another place or search.",
+    showMore: "Show more dealers",
+    visit: "Visit",
+    call: "Call {shop}",
+    prefill: "Hello {shop}, I found you on LOCO.",
+  },
+
+  sectors: {
+    title: "Explore Rwanda by sector",
+    titleIn: "Sectors of {district}",
+    text: "Tap a district to open its sectors. Bigger bubbles mean more activity.",
+    textIn: "Tap a sector to see who is active there.",
+    allRwanda: "All Rwanda",
+    dealers: "Dealers",
+    people: "People",
+    jobs: "Open jobs",
+    active: "{count} active",
+    beFirst: "Be the first here",
+    unplaced: "{count} more in this district have not chosen a sector yet.",
+  },
+
   landing: {
+    dealers: "Dealers",
+    sectors: "Sectors",
     visitBusiness: "Visit business",
     visitProfile: "Visit profile",
     connect: "Connect",

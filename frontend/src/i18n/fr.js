@@ -533,7 +533,35 @@ export default {
     perListing: "Contacts",
   },
 
+  dealers: {
+    searchPh: "Rechercher un vendeur...",
+    reachable: "Contact direct",
+    count: "{count} vendeurs",
+    none: "Aucun vendeur ici pour le moment",
+    noneText: "Essayez un autre lieu ou une autre recherche.",
+    showMore: "Voir plus de vendeurs",
+    visit: "Visiter",
+    call: "Appeler {shop}",
+    prefill: "Bonjour {shop}, je vous ai trouvé sur LOCO.",
+  },
+
+  sectors: {
+    title: "Explorer le Rwanda par secteur",
+    titleIn: "Secteurs de {district}",
+    text: "Touchez un district pour voir ses secteurs. Plus la bulle est grande, plus il y a d'activité.",
+    textIn: "Touchez un secteur pour voir qui y est actif.",
+    allRwanda: "Tout le Rwanda",
+    dealers: "Vendeurs",
+    people: "Personnes",
+    jobs: "Emplois ouverts",
+    active: "{count} actifs",
+    beFirst: "Soyez le premier ici",
+    unplaced: "{count} autres dans ce district n'ont pas encore choisi de secteur.",
+  },
+
   landing: {
+    dealers: "Vendeurs",
+    sectors: "Secteurs",
     visitBusiness: "Voir le commerce",
     visitProfile: "Voir le profil",
     connect: "Se connecter",

@@ -67,6 +67,30 @@ textarea:focus-visible {
   }
 }
 
+/* Landing page switch: the pill overshoots slightly as it slides. */
+.loco-tab-pill {
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes loco-pop {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
+.loco-tab-icon {
+  animation: loco-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.loco-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: loco-pop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loco-tab-pill { transition: none; }
+  .loco-tab-icon, .loco-bubble { animation: none; }
+}
+
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
