@@ -54,17 +54,17 @@ try {
     env: process.env,
   });
 
-  // Demo content: always when SEED_DEMO=true, otherwise only on an empty
-  // marketplace so a fresh deployment is not blank. SEED_DEMO=false disables.
-  if (process.env.SEED_DEMO !== "false") {
-    execFileSync(process.execPath, ["prisma/demo.js"], {
+  // Demo content only on request (SEED_DEMO=true); otherwise deployments
+  // remove the demo shops. Local databases are left alone.
+  if (process.env.SEED_DEMO === "true" || process.env.VERCEL) {
+    const demo = process.env.SEED_DEMO === "true" ? [] : ["--remove-shops"];
+    execFileSync(process.execPath, ["prisma/demo.js", ...demo], {
       stdio: "inherit",
       env: process.env,
     });
   }
 
   // Real shops entered by the LOCO team (idempotent, never overwrites edits).
-  // Runs after the demo step, which skips itself once real shops exist.
   execFileSync(process.execPath, ["prisma/shops.js"], {
     stdio: "inherit",
     env: process.env,

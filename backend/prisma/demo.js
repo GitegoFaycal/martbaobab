@@ -440,7 +440,16 @@ async function main() {
   await seedConnections();
 }
 
-main()
+// Deletes the demo shops with their products. A shop handed over to a real
+// owner is kept, and so are the demo people and their jobs.
+async function removeShops() {
+  const { count } = await prisma.shop.deleteMany({
+    where: { slug: { in: SHOPS.map((shop) => shop.slug) }, owner: { email: { endsWith: "@demo.loco.rw" } } },
+  });
+  console.log(`Removed ${count} demo shops.`);
+}
+
+(process.argv.includes("--remove-shops") ? removeShops() : main())
   .catch((error) => {
     console.error(error.message);
     process.exitCode = 1;

@@ -70,7 +70,7 @@ A connection is recorded each time a visitor taps **WhatsApp me** or the call bu
 
 ## Demo data
 
-A fresh database is filled with demo content on the first deployment (or with `npm run db:demo`, and `SEED_DEMO=true` forces it): 8 shops across Rwanda, 41 listings (new, second-hand and services with photos), 12 jobs and applications. Set `SEED_DEMO=false` to disable. Locally every demo account uses the password `Demo1234`. In production showcase and demo accounts cannot log in unless you set a private `DEMO_PASSWORD` in the backend project. For example:
+Fill a database with demo content using `npm run db:demo` from `backend`, or set `SEED_DEMO=true` for deployments (without it, deployments remove the demo shops): 8 shops across Rwanda, 41 listings (new, second-hand and services with photos), 12 jobs and applications. Locally every demo account uses the password `Demo1234`. In production showcase and demo accounts cannot log in unless you set a private `DEMO_PASSWORD` in the backend project. For example:
 
 | Account | Role |
 | --- | --- |
