@@ -21,6 +21,17 @@ if (!url) {
 
 console.log(`Applying migrations to ${describeDatabaseUrl(url)}`);
 
+// "migrate status" succeeds only when every migration is applied. It takes no
+// lock, so builds without database changes cannot be held up by a stuck one.
+function isUpToDate() {
+  try {
+    execFileSync(process.execPath, [prismaCli, "migrate", "status"], { stdio: "inherit", env: process.env });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Two builds can overlap on Vercel and fight for Prisma's advisory lock
 // (P1002); retry a few times before giving up.
 function migrateDeploy() {
@@ -42,7 +53,7 @@ function migrateDeploy() {
 // Never publish code whose database changes were not applied: failing here
 // keeps the previous deployment online.
 try {
-  migrateDeploy();
+  if (!isUpToDate()) migrateDeploy();
 } catch {
   console.error("Database migration failed; stopping the build.");
   process.exit(1);
