@@ -1,6 +1,7 @@
 import prisma from "../config/prisma.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import {
+  everyWord,
   httpError,
   paginate,
   paginationMeta,
@@ -73,7 +74,6 @@ export const listListings = asyncHandler(async (req, res) => {
   const q = req.validated.query;
   const paging = paginate(q);
 
-  const contains = { contains: q.search, mode: "insensitive" };
   const where = {
     AND: [
       { active: true, shop: { owner: { active: true } } },
@@ -84,7 +84,7 @@ export const listListings = asyncHandler(async (req, res) => {
       ...(q.shop ? [{ shop: { slug: q.shop } }] : []),
       ...(q.minPrice != null ? [{ price: { gte: q.minPrice } }] : []),
       ...(q.maxPrice != null ? [{ price: { lte: q.maxPrice } }] : []),
-      ...(q.search ? [{ OR: [{ name: contains }, { description: contains }, { shop: { name: contains } }] }] : []),
+      ...everyWord(q.search, (contains) => [{ name: contains }, { description: contains }, { shop: { name: contains } }]),
     ],
   };
 

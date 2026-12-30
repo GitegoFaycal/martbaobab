@@ -1,6 +1,7 @@
 import prisma from "../config/prisma.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import {
+  everyWord,
   httpError,
   paginate,
   paginationMeta,
@@ -80,19 +81,15 @@ function publicPeopleWhere(q = {}) {
     filters.push({ jobs: { some: { status: "OPEN" } } });
   }
 
-  if (q.search) {
-    const contains = { contains: q.search, mode: "insensitive" };
-    filters.push({
-      OR: [
-        { name: contains },
-        { headline: contains },
-        { bio: contains },
-        { skills: { has: q.search } },
-        { shops: { some: { name: contains } } },
-        { shops: { some: { description: contains } } },
-      ],
-    });
-  }
+  filters.push(...everyWord(q.search, (contains, word) => [
+    { name: contains },
+    { headline: contains },
+    { bio: contains },
+    { skills: { has: word } },
+    { skills: { has: q.search } },
+    { shops: { some: { name: contains } } },
+    { shops: { some: { description: contains } } },
+  ]));
 
   return filters.length ? { AND: [base, ...filters] } : base;
 }

@@ -2,6 +2,7 @@ import prisma from "../config/prisma.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { normalizePhone } from "../constants/rwanda.js";
 import {
+  everyWord,
   httpError,
   paginate,
   paginationMeta,
@@ -28,15 +29,7 @@ export const listJobs = asyncHandler(async (req, res) => {
     ...(q.district ? { district: q.district } : {}),
     ...(q.jobType ? { jobType: q.jobType } : {}),
     ...(q.category ? { category: { slug: q.category } } : {}),
-    ...(q.search
-      ? {
-          OR: [
-            { title: { contains: q.search, mode: "insensitive" } },
-            { description: { contains: q.search, mode: "insensitive" } },
-            { sector: { contains: q.search, mode: "insensitive" } },
-          ],
-        }
-      : {}),
+    AND: everyWord(q.search, (contains) => [{ title: contains }, { description: contains }, { sector: contains }]),
   };
 
   const near = parseNear(q);

@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { buildQuery } from "../../api/api";
 import useFetch from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { INDUSTRIES, INDUSTRY_ICONS } from "../../lib/industries";
-import { EMPTY_LOCATION, locationLabel } from "../../lib/locations";
+import { locationLabel } from "../../lib/locations";
 import { Button, Container, Message, Spinner } from "../ui";
+import PlaceField from "../PlaceField";
 import DealersFeed from "./DealersFeed";
 
 const TONES = {
@@ -79,7 +80,7 @@ export default function SectorsExplorer({ place, onPlaceChange, industry, onIndu
           <h2 className="text-2xl font-black text-loco-navy sm:text-3xl">{district ? t("sectors.titleIn", { place: locationLabel(place) }) : t("sectors.title")}</h2>
           <p className="mt-1 text-sm text-gray-600">{t("sectors.text")}</p>
         </div>
-        {district && <Button variant="outline" size="sm" onClick={() => onPlaceChange({ ...EMPTY_LOCATION })}>{t("sectors.allRwanda")} <ArrowRight size={16} /></Button>}
+        <PlaceField value={place} onChange={onPlaceChange} className="border border-blue-100 bg-white!" />
       </div>
 
       {error ? (

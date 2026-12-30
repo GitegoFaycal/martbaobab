@@ -1,10 +1,10 @@
-import { Briefcase, MapPin, Search, SlidersHorizontal, Store, Users } from "lucide-react";
+import { Briefcase, Search, Store, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import usePages from "../../hooks/usePages";
 import { useT } from "../../i18n";
 import { EMPTY_LOCATION } from "../../lib/locations";
-import LocationPicker from "../LocationPicker";
+import PlaceField from "../PlaceField";
 import { nearFor } from "../../lib/geo";
 import { Button, EmptyState, Spinner, Container } from "../ui";
 import PersonCard from "../PersonCard";
@@ -17,7 +17,6 @@ export default function PeopleFeed({ place, onPlaceChange }) {
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("");
-  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text.trim()), 350);
@@ -36,41 +35,12 @@ export default function PeopleFeed({ place, onPlaceChange }) {
   return (
     <section>
       <div className="bg-white"><Container className="pb-5">
-      <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <label className="flex flex-1 items-center gap-3 rounded-2xl border border-blue-100 bg-white px-4 shadow-sm focus-within:border-loco-blue focus-within:ring-4 focus-within:ring-blue-100">
+      <div className="flex flex-col gap-2 rounded-2xl border border-blue-100 bg-white p-2 shadow-sm lg:flex-row lg:items-center">
+        <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-loco-ice px-3">
           <Search size={20} className="shrink-0 text-loco-navy" />
-          <input
-            type="search"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder={t("landing.searchPh")}
-            aria-label={t("common.search")}
-            className="w-full bg-transparent py-3.5 outline-none"
-          />
+          <input type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={t("landing.searchPh")} aria-label={t("common.search")} className="w-full bg-transparent py-3 outline-none" />
         </label>
-        <button
-          type="button"
-          onClick={() => setShowFilters((current) => !current)}
-          aria-label={t("landing.filters")}
-          aria-expanded={showFilters}
-          className={`grid h-13 w-13 shrink-0 place-items-center rounded-2xl border p-3.5 ${showFilters || district ? "border-loco-blue bg-loco-navy text-white" : "border-blue-100 bg-white text-loco-navy"}`}
-        >
-          <SlidersHorizontal size={20} />
-        </button>
-      </div>
-
-      {showFilters && (
-        <div className="flex items-center gap-2 rounded-2xl border border-blue-100 bg-white p-3">
-          <MapPin size={18} className="shrink-0 text-loco-blue" />
-          <LocationPicker
-            layout="inline"
-            value={place}
-            onChange={onPlaceChange}
-            selectClassName="border-0! bg-transparent! px-1! py-2! text-sm focus:ring-0!"
-          />
-        </div>
-      )}
+        <PlaceField value={place} onChange={onPlaceChange} />
       </div>
 
       <div className="-mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">

@@ -69,7 +69,8 @@ export async function detectByNetwork() {
   return null;
 }
 
-// Precise place from the device's GPS. Rejects with a short reason code:
+// The district the device is in; its GPS position is kept for sorting by distance.
+// Rejects with a short reason code:
 // "unsupported" | "denied" | "unavailable" | "timeout" | "outside" | "failed".
 export function detectByDevice() {
   return new Promise((resolve, reject) => {
@@ -86,7 +87,8 @@ export function detectByDevice() {
             reject(new Error(response.reason === "outside_rwanda" ? "outside" : "failed"));
             return;
           }
-          const place = { ...EMPTY_LOCATION, ...response.place };
+          // The whole district, nearest first: a single cell is often empty.
+          const place = { ...EMPTY_LOCATION, district: response.place.district };
           saveLocation(place);
           saveCoords({ lat: latitude, lng: longitude });
           setLocationSource("gps");

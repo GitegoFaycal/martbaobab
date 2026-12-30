@@ -74,6 +74,13 @@ export function httpError(status, message) {
   return error;
 }
 
+// Free-text search: every word must match one of the fields that `fieldsFor`
+// returns, so "phone charger" also finds "Charger for any phone".
+export function everyWord(search, fieldsFor) {
+  const words = String(search || "").trim().split(/\s+/).filter(Boolean).slice(0, 8);
+  return words.map((word) => ({ OR: fieldsFor({ contains: word, mode: "insensitive" }, word) }));
+}
+
 // Builds the shop-location filter from ?district=&sector=&cell=&village=.
 export function placeWhere(q = {}) {
   const where = {};

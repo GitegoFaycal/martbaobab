@@ -78,6 +78,13 @@ export function locationFromParams(params) {
   };
 }
 
+// Address of the search results. An empty district means all of Rwanda.
+export function searchPath(query, place) {
+  const params = new URLSearchParams({ q: query, district: place.district });
+  for (const level of ["sector", "cell", "village"]) if (place[level]) params.set(level, place[level]);
+  return `/search?${params}`;
+}
+
 // "Kimironko, Gasabo" or "Bibare, Kimironko, Gasabo": most specific first.
 export function locationLabel(location, fallback = "") {
   const parts = [location?.village, location?.cell, location?.sector, location?.district].filter(Boolean);

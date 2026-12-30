@@ -25,6 +25,7 @@ const ListingDetailPage = lazy(() => import("./pages/marketplace/ListingDetailPa
 const ListingsPage = lazy(() => import("./pages/marketplace/ListingsPage"));
 const ShopPage = lazy(() => import("./pages/marketplace/ShopPage"));
 const ShopsPage = lazy(() => import("./pages/marketplace/ShopsPage"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const ConnectionsPage = lazy(() => import("./pages/people/ConnectionsPage"));
 const PeoplePage = lazy(() => import("./pages/people/PeoplePage"));
@@ -54,6 +55,7 @@ export default function App() {
     <Routes>
       {/* Public marketplace, people and jobs */}
       <Route path="/" element={page(<HomePage />)} />
+      <Route path="/search" element={page(<SearchPage />)} />
       <Route path="/shop" element={page(<ListingsPage mode="shop" />)} />
       <Route path="/second-hand" element={page(<ListingsPage mode="second-hand" />)} />
       <Route path="/services" element={page(<ListingsPage mode="services" />)} />

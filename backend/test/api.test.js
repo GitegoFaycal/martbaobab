@@ -135,6 +135,18 @@ test("business sectors count active dealers, and shops filter by sector and cont
   assert.equal((await count()).fashion.dealers, 0);
 });
 
+test("search matches every word, in any order, in names and descriptions", async () => {
+  const { token } = await signUp("SELLER");
+  await call("POST", "/shops", { token, body: { ...shopBody("Quokka Traders"), description: "Fresh zebu milk and cheese" } });
+  await call("POST", "/listings", { token, body: { name: "Charger for any quokka", price: 500, categoryId: goods.id } });
+  await call("POST", "/jobs", { token, body: { title: "Quokka keeper", description: "Feed them each morning.", district: "Gasabo" } });
+  const total = async (path) => (await call("GET", path)).json.pagination.total;
+  assert.deepEqual([await total("/shops?search=quokka"), await total("/shops?search=milk%20ZEBU"), await total("/shops?search=zebu%20rocket")], [1, 1, 0]);
+  assert.deepEqual([await total("/listings?search=quokka%20charger"), await total("/listings?search=charger%20rocket")], [1, 0]);
+  assert.deepEqual([await total("/jobs?search=keeper%20quokka"), await total("/people?search=quokka%20cheese")], [1, 1]);
+  assert.equal(await total("/shops?search=quokka&contact=1"), 1);
+});
+
 test("changing the password ends other sessions but not this one", async () => {
   const { token } = await signUp();
   const changed = await call("PATCH", "/accounts/change-password", { token, body: { currentPassword: password, newPassword: "Newpass12", confirmPassword: "Newpass12" } });

@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useT } from "../i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -43,6 +43,7 @@ export default function Header() {
   const t = useT();
   const { user, isAuthenticated, authLoading, logout } = useAuth();
   const navigate = useNavigate();
+  const onHome = useLocation().pathname === "/";
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -50,7 +51,8 @@ export default function Header() {
   const accountMenuRef = useRef(null);
 
   const sections = [
-    { label: t("nav.people"), path: "/people", icon: Users },
+    // The landing page has its own People tab.
+    ...(onHome ? [] : [{ label: t("nav.people"), path: "/people", icon: Users }]),
     { label: t("nav.shop"), path: "/shop", icon: ShoppingBag },
     { label: t("nav.secondHand"), path: "/second-hand", icon: Recycle },
     { label: t("nav.services"), path: "/services", icon: Wrench },

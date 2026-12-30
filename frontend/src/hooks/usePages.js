@@ -4,11 +4,11 @@ import useFetch from "./useFetch";
 
 // A list that grows with "show more". `field` is the array in the response;
 // changing any filter starts again from the first page.
-export default function usePages(path, field, filters, perPage) {
+export default function usePages(path, field, filters, perPage, { enabled = true } = {}) {
   const key = buildQuery({ ...filters, perPage });
   const [asked, setAsked] = useState({ key, page: 1 });
   const page = asked.key === key ? asked.page : 1;
-  const { data, loading, error } = useFetch(`${path}${buildQuery({ ...filters, perPage, page })}`);
+  const { data, loading, error } = useFetch(`${path}${buildQuery({ ...filters, perPage, page })}`, { enabled });
   const [items, setItems] = useState([]);
 
   useEffect(() => {

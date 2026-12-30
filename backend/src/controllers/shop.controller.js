@@ -3,6 +3,7 @@ import { INDUSTRIES } from "../constants/industries.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { nearestIds, pageByDistance, parseNear } from "../services/geo.service.js";
 import {
+  everyWord,
   httpError,
   paginate,
   paginationMeta,
@@ -42,9 +43,7 @@ export const listShops = asyncHandler(async (req, res) => {
   const where = {
     owner: { active: true },
     ...placeWhere(req.query),
-    ...(search
-      ? { name: { contains: String(search), mode: "insensitive" } }
-      : {}),
+    AND: everyWord(search, (contains) => [{ name: contains }, { description: contains }]),
     ...(req.query.industry ? { industry: String(req.query.industry) } : {}),
     // ?contact=1: only shops that can be messaged.
     ...(req.query.contact ? { OR: [{ whatsapp: { not: null } }, { phone: { not: null } }] } : {}),

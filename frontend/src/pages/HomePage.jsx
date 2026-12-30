@@ -16,7 +16,6 @@ import {
 } from "../components/Sections";
 import { Container } from "../components/ui";
 import { useT } from "../i18n";
-import UseMyLocation from "../components/UseMyLocation";
 import { detectByNetwork, nearFor } from "../lib/geo";
 import { buildQuery } from "../api/api";
 import { INDUSTRIES } from "../lib/industries";
@@ -84,9 +83,9 @@ export default function HomePage() {
   return (
     <main className="bg-loco-ice">
       <div className="bg-white">
-        <Container className="flex flex-col gap-3 pb-4 pt-5 lg:flex-row lg:items-center lg:justify-between">
-          <HomeTabs active={tab} onChange={changeTab} />
-          <UseMyLocation place={place} onChange={changePlace} />
+        <Container className="pb-4 pt-5">
+          <h1 className="mb-4 text-xl font-black leading-tight text-loco-navy sm:text-2xl">{t("landing.headline")}</h1>
+          <div className="sm:inline-block"><HomeTabs active={tab} onChange={changeTab} /></div>
         </Container>
       </div>
 
