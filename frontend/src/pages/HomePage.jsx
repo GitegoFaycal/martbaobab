@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Hero from "../components/Hero";
 import DealersFeed from "../components/home/DealersFeed";
-import HomeTabs, { HOME_TABS } from "../components/home/HomeTabs";
 import PeopleFeed from "../components/home/PeopleFeed";
 import SectorsExplorer from "../components/home/SectorsExplorer";
 import {
@@ -19,41 +18,14 @@ import { useT } from "../i18n";
 import { detectByNetwork, nearFor } from "../lib/geo";
 import { buildQuery } from "../api/api";
 import { INDUSTRIES } from "../lib/industries";
+import { homeTab, saveHomeTab } from "../lib/tabs";
 import { getSavedLocation, locationLabel, saveLocation } from "../lib/locations";
-
-const TAB_KEY = "loco.homeTab";
-
-function savedTab() {
-  try {
-    const saved = localStorage.getItem(TAB_KEY);
-    if (HOME_TABS.includes(saved)) return saved;
-  } catch {
-    // Storage unavailable.
-  }
-  return "people";
-}
 
 export default function HomePage() {
   const t = useT();
   const [params, setParams] = useSearchParams();
-  const [ownTab, setTab] = useState(savedTab);
-  const tab = HOME_TABS.includes(params.get("tab")) ? params.get("tab") : ownTab;
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(TAB_KEY, tab);
-    } catch {
-      // Storage unavailable.
-    }
-  }, [tab]);
-
-  function changeTab(next) {
-    setTab(next);
-    const search = new URLSearchParams(params);
-    search.delete("industry");
-    if (next === "people") search.delete("tab"); else search.set("tab", next);
-    setParams(search, { replace: true });
-  }
+  const tab = homeTab(params);
+  useEffect(() => saveHomeTab(tab), [tab]);
 
   // The open business sector is part of the address, so "back" closes it.
   const industry = INDUSTRIES.includes(params.get("industry")) ? params.get("industry") : "";
@@ -84,8 +56,7 @@ export default function HomePage() {
     <main className="bg-loco-ice">
       <div className="bg-white">
         <Container className="pb-4 pt-5">
-          <h1 className="mb-4 text-xl font-black leading-tight text-loco-navy sm:text-2xl">{t("landing.headline")}</h1>
-          <div className="sm:inline-block"><HomeTabs active={tab} onChange={changeTab} /></div>
+          <h1 className="text-xl font-black leading-tight text-loco-navy sm:text-2xl">{t("landing.headline")}</h1>
         </Container>
       </div>
 

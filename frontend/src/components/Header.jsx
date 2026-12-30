@@ -5,29 +5,18 @@ import {
   Link2,
   LogOut,
   Menu,
-  Recycle,
   ShieldCheck,
-  ShoppingBag,
   Store,
   UserRound,
-  Users,
-  Wrench,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useT } from "../i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Logo from "./Logo";
-
-function navClass({ isActive }) {
-  return `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold ${
-    isActive
-      ? "bg-loco-ice text-loco-navy"
-      : "text-loco-ink hover:bg-loco-ice hover:text-loco-navy"
-  }`;
-}
+import MainNav from "./MainNav";
 
 function Avatar({ user, size = "h-8 w-8" }) {
   return user.avatarUrl ? (
@@ -43,21 +32,11 @@ export default function Header() {
   const t = useT();
   const { user, isAuthenticated, authLoading, logout } = useAuth();
   const navigate = useNavigate();
-  const onHome = useLocation().pathname === "/";
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const accountMenuRef = useRef(null);
-
-  const sections = [
-    // The landing page has its own People tab.
-    ...(onHome ? [] : [{ label: t("nav.people"), path: "/people", icon: Users }]),
-    { label: t("nav.shop"), path: "/shop", icon: ShoppingBag },
-    { label: t("nav.secondHand"), path: "/second-hand", icon: Recycle },
-    { label: t("nav.services"), path: "/services", icon: Wrench },
-    { label: t("nav.jobs"), path: "/jobs", icon: Briefcase },
-  ];
 
   useEffect(() => {
     if (!accountOpen) {
@@ -111,20 +90,14 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-blue-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl min-w-0 items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+      <div className="mx-auto flex max-w-7xl min-w-0 flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
         <Logo onClick={() => setMobileOpen(false)} />
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex">
-          {sections.map(({ label, path, icon: Icon }) => (
-            <NavLink key={path} to={path} className={navClass}>
-              <Icon size={16} />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+        {/* Its own row until there is room beside the logo. */}
+        <MainNav className="order-last w-full xl:order-none xl:ml-3 xl:w-auto" onNavigate={() => setMobileOpen(false)} />
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <LanguageSwitcher className="hidden md:inline-flex" />
+          <LanguageSwitcher compact className="hidden md:inline-flex" />
 
           <Link
             to="/jobs/new"
@@ -201,7 +174,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setMobileOpen((current) => !current)}
-            className="shrink-0 rounded-lg p-2 text-loco-navy lg:hidden"
+            className="shrink-0 rounded-lg p-2 text-loco-navy md:hidden"
             aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={mobileOpen}
           >
@@ -211,23 +184,11 @@ export default function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-blue-100 bg-white px-4 py-4 lg:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1">
+        <div className="border-t border-blue-100 bg-white px-4 py-4 md:hidden">
+          <div className="mx-auto flex max-w-7xl flex-col gap-1">
             <div className="mb-2 flex justify-end md:hidden">
               <LanguageSwitcher />
             </div>
-
-            {sections.map(({ label, path, icon: Icon }) => (
-              <Link
-                key={path}
-                to={path}
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold hover:bg-loco-ice"
-              >
-                <Icon size={18} className="text-loco-blue" />
-                {label}
-              </Link>
-            ))}
 
             <Link
               to="/jobs/new"
@@ -273,7 +234,7 @@ export default function Header() {
                 </Link>
               </div>
             )}
-          </nav>
+          </div>
         </div>
       )}
     </header>

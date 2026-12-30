@@ -117,7 +117,7 @@ export default function JobDetailPage() {
           </article>
 
           <aside className="space-y-4">
-            <section className="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm lg:sticky lg:top-24">
+            <section className="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm lg:sticky lg:top-36 xl:top-24">
               {isEmployer ? (
                 <>
                   <h2 className="font-black text-loco-navy">{t("jobs.yourPost")}</h2>

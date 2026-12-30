@@ -2,6 +2,7 @@ export default {
   lang: { label: "Ururimi" },
 
   nav: {
+    main: "Ibice by'ingenzi",
     myConnections: "Abo twavuganye",
     people: "Abantu",
     shop: "Gura hafi yawe",
@@ -43,8 +44,6 @@ export default {
     pillarShopText: "Ibintu bya buri munsi biva mu iduka rikwegereye, bikugereho vuba.",
     pillarSecondHand: "Ibikoreshejwe bihendutse",
     pillarSecondHandText: "Ibintu bikiri bizima ku giciro gito kurusha mu iduka.",
-    pillarJobs: "Akazi ko hafi",
-    pillarJobsText: "Akazi ka buri munsi n'aka kontaro ku mazu yubakwa, mu nganda n'ahandi.",
     pillarServices: "Serivisi zo hafi",
     pillarServicesText: "Abakanishi, ababoshyi, abamotari n'abakora ibyangiritse hafi yawe.",
   },

@@ -2,6 +2,7 @@ export default {
   lang: { label: "Langue" },
 
   nav: {
+    main: "Menu principal",
     myConnections: "Mes contacts",
     people: "Personnes",
     shop: "Acheter près de chez moi",
@@ -43,8 +44,6 @@ export default {
     pillarShopText: "Les produits du quotidien de la boutique d'à côté, livrés vite.",
     pillarSecondHand: "Bonnes affaires d'occasion",
     pillarSecondHandText: "Des articles comme neufs, moins chers qu'en boutique.",
-    pillarJobs: "Emplois locaux",
-    pillarJobsText: "Travail journalier et contrats sur les chantiers, en usine et plus.",
     pillarServices: "Services locaux",
     pillarServicesText: "Plombiers, couturiers, motos-taxis et réparateurs près de chez vous.",
   },

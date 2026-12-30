@@ -156,14 +156,13 @@ export function PillarStrip() {
   const pillars = [
     { to: "/shop", title: t("hero.pillarShop"), text: t("hero.pillarShopText"), image: "/pillars/shop.jpg" },
     { to: "/second-hand", title: t("hero.pillarSecondHand"), text: t("hero.pillarSecondHandText"), image: "/pillars/second-hand.jpg" },
-    { to: "/jobs", title: t("hero.pillarJobs"), text: t("hero.pillarJobsText"), image: "/pillars/jobs.jpg" },
     { to: "/services", title: t("hero.pillarServices"), text: t("hero.pillarServicesText"), image: "/pillars/services.jpg" },
   ];
 
   return (
     <section className="py-10">
       <Container>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-3">
           {pillars.map(({ to, title, text, image }) => (
             <Link key={to} to={to} className="group relative flex min-h-44 flex-col justify-end overflow-hidden rounded-2xl bg-loco-navy p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
               <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />

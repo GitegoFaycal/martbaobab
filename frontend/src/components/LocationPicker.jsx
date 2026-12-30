@@ -4,7 +4,7 @@ import { cellsOf, loadLocations, sectorsOf, villagesOf, withLevel } from "../lib
 import { DistrictSelect, Select } from "./ui";
 
 // Cascading District > Sector > Cell > Village selects. Each level appears
-// once the one above it is chosen; every level is optional.
+// once the one above it is chosen; every level is optional. depth="district" shows districts only.
 export default function LocationPicker({ value, onChange, depth = "village", layout = "grid", className = "", selectClassName = "" }) {
   const t = useT();
   const [data, setData] = useState(null);

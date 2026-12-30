@@ -96,7 +96,7 @@ export default function ListingsPage({ mode = "shop" }) {
         </button>
 
         <div className="mt-4 grid gap-6 lg:mt-6 lg:grid-cols-[250px_1fr]">
-          <aside className={`${filtersOpen ? "" : "hidden "}space-y-5 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:block lg:self-start`}>
+          <aside className={`${filtersOpen ? "" : "hidden "}space-y-5 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm lg:sticky lg:top-36 xl:top-24 lg:block lg:self-start`}>
             <div className="flex items-center justify-between">
               <h2 className="inline-flex items-center gap-2 font-black text-loco-navy"><Filter size={17} /> {t("common.filters")}</h2>
               {activeFilterCount > 0 && <button type="button" onClick={() => update({ category: "", minPrice: "", maxPrice: "" })} className="text-xs font-bold text-loco-blue">{t("common.clear")} ({activeFilterCount})</button>}

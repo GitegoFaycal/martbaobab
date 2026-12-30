@@ -2,6 +2,7 @@ export default {
   lang: { label: "Language" },
 
   nav: {
+    main: "Main menu",
     myConnections: "My connections",
     people: "People",
     shop: "Shop nearby",
@@ -43,8 +44,6 @@ export default {
     pillarShopText: "Everyday items from the shop next door, delivered fast.",
     pillarSecondHand: "Second-hand deals",
     pillarSecondHandText: "Good-as-new items at lower prices than the shop.",
-    pillarJobs: "Local jobs",
-    pillarJobsText: "Daily and contract work on building sites, factories and more.",
     pillarServices: "Local services",
     pillarServicesText: "Plumbers, tailors, moto riders and repair shops near you.",
   },
