@@ -66,7 +66,7 @@ A connection is recorded each time a visitor taps **WhatsApp me** or the call bu
 
 ## Nationwide showcase data
 
-`backend/prisma/villages.js` (run by the build only with `SEED_VILLAGES=true`) fills every one of Rwanda's 14,837 villages with a shop and 3–4 products or services, a specialist in every second village and an open job in every fourth, all with coordinates near their cell centre. Accounts use the `@village.loco.rw` domain and are labelled "Example" on the site, never verified, and have no phone number; `node prisma/villages.js --remove` deletes everything it created. Set `DEMO_WHATSAPP` to route every showcase WhatsApp button to one phone during demos.
+`backend/prisma/villages.js` (run by the build only with `SEED_VILLAGES=true`; builds without it delete this data) fills every one of Rwanda's 14,837 villages with a shop and 3–4 products or services, a specialist in every second village and an open job in every fourth, all with coordinates near their cell centre. Accounts use the `@village.loco.rw` domain and are labelled "Example" on the site, never verified, and have no phone number; `node prisma/villages.js --remove` deletes everything it created. Set `DEMO_WHATSAPP` to route every showcase WhatsApp button to one phone during demos.
 
 ## Demo data
 

@@ -76,14 +76,12 @@ try {
     env: process.env,
   });
 
-  // Nationwide showcase, only on request (SEED_VILLAGES=true).
-  // `node prisma/villages.js --remove` deletes it.
-  if (process.env.SEED_VILLAGES === "true") {
-    execFileSync(process.execPath, ["prisma/villages.js"], {
-      stdio: "inherit",
-      env: process.env,
-    });
-  }
+  // Nationwide showcase, only on request (SEED_VILLAGES=true); removed otherwise.
+  const villages = process.env.SEED_VILLAGES === "true" ? [] : ["--remove"];
+  execFileSync(process.execPath, ["prisma/villages.js", ...villages], {
+    stdio: "inherit",
+    env: process.env,
+  });
 } catch {
   // Seeds are optional content: on Vercel the API still goes live without them.
   console.error("Seeding failed; see the error above.");

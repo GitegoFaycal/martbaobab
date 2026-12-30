@@ -305,19 +305,24 @@ export async function seedVillages() {
   console.log("Village showcase ready.");
 }
 
-export async function removeVillages() {
-  const owners = await prisma.user.findMany({ where: { email: { endsWith: `@${DOMAIN}` } }, select: { id: true } });
-  const ids = owners.map((u) => u.id);
-  const shops = await prisma.shop.findMany({ where: { ownerId: { in: ids } }, select: { id: true } });
-  const shopIds = shops.map((s) => s.id);
-  await prisma.listingImage.deleteMany({ where: { listing: { shopId: { in: shopIds } } } });
-  await prisma.connection.deleteMany({ where: { OR: [{ sellerId: { in: ids } }, { buyerId: { in: ids } }, { listing: { shopId: { in: shopIds } } }] } });
-  await prisma.listing.deleteMany({ where: { shopId: { in: shopIds } } });
-  await prisma.jobApplication.deleteMany({ where: { OR: [{ applicantId: { in: ids } }, { job: { employerId: { in: ids } } }] } });
-  await prisma.job.deleteMany({ where: { employerId: { in: ids } } });
-  await prisma.shop.deleteMany({ where: { id: { in: shopIds } } });
-  await prisma.user.deleteMany({ where: { id: { in: ids } } });
-  console.log(`Removed village showcase: ${ids.length} accounts, ${shopIds.length} shops.`);
+// Deletes every showcase account and what belongs to it, all or nothing.
+// Shops handed over to a real owner belong to that owner and are kept.
+export async function removeVillages(db = prisma) {
+  const mine = `(SELECT id FROM "User" WHERE email LIKE '%@${DOMAIN}')`;
+  const removed = await db.$transaction(
+    async (tx) => {
+      const run = (sql) => tx.$executeRawUnsafe(sql);
+      const connections = await run(`DELETE FROM "Connection" WHERE "sellerId" IN ${mine}`);
+      const jobs = await run(`DELETE FROM "Job" WHERE "employerId" IN ${mine}`);
+      const listings = await run(`DELETE FROM "Listing" WHERE "shopId" IN (SELECT id FROM "Shop" WHERE "ownerId" IN ${mine})`);
+      const shops = await run(`DELETE FROM "Shop" WHERE "ownerId" IN ${mine}`);
+      const accounts = await run(`DELETE FROM "User" WHERE email LIKE '%@${DOMAIN}'`);
+      return { accounts, shops, listings, jobs, connections };
+    },
+    { maxWait: 20_000, timeout: 180_000 }
+  );
+  console.log("Removed village showcase:", JSON.stringify(removed));
+  return removed;
 }
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/").split("/").pop());
