@@ -440,13 +440,20 @@ async function main() {
   await seedConnections();
 }
 
-// Deletes the demo shops with their products. A shop handed over to a real
-// owner is kept, and so are the demo people and their jobs.
+// Deletes the demo shops with their products and the made-up orders of the
+// first demo seed. A shop handed over to a real owner is kept, and so are the
+// demo people and their jobs. An order from a real customer blocks the delete,
+// which then leaves everything as it was.
 async function removeShops() {
-  const { count } = await prisma.shop.deleteMany({
-    where: { slug: { in: SHOPS.map((shop) => shop.slug) }, owner: { email: { endsWith: "@demo.loco.rw" } } },
-  });
-  console.log(`Removed ${count} demo shops.`);
+  const demoUser = { email: { endsWith: "@demo.loco.rw" } };
+  const shop = { slug: { in: SHOPS.map((item) => item.slug) }, owner: demoUser };
+  const order = { shop, customer: demoUser };
+  const [, orders, shops] = await prisma.$transaction([
+    prisma.payment.deleteMany({ where: { order } }),
+    prisma.order.deleteMany({ where: order }),
+    prisma.shop.deleteMany({ where: shop }),
+  ]);
+  console.log(`Removed ${shops.count} demo shops and ${orders.count} demo orders.`);
 }
 
 (process.argv.includes("--remove-shops") ? removeShops() : main())
