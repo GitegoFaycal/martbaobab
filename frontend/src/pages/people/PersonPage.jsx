@@ -1,4 +1,5 @@
 import { BadgeCheck, Briefcase, Eye, Link2, MapPin, Package, Phone, Store } from "lucide-react";
+import DemoBadge from "../../components/DemoBadge";
 import ProfileActions from "../../components/ProfileActions";
 import { Link, useParams } from "react-router-dom";
 import JobCard from "../../components/JobCard";
@@ -54,7 +55,7 @@ export default function PersonPage() {
           <div className="relative flex flex-col gap-5 p-6 text-white sm:flex-row sm:items-end sm:justify-between sm:p-8">
             <div className="min-w-0">
               <h1 className="flex flex-wrap items-center gap-2 text-3xl font-black drop-shadow sm:text-4xl">
-                {person.name}
+                {person.name} <DemoBadge show={person.demo} />
                 {shop?.verified && <span className="inline-flex items-center gap-1 rounded-full bg-green-500/90 px-2.5 py-1 text-xs font-bold"><BadgeCheck size={14} /> {t("common.verified")}</span>}
               </h1>
               <p className="mt-1 text-lg font-semibold text-loco-sky">{person.headline}</p>

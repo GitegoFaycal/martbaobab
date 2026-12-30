@@ -136,6 +136,7 @@ export default {
     anywhere: "Ahantu hose mu Rwanda",
   },
   common: {
+    example: "Urugero",
     search: "Shakisha",
     district: "Akarere",
     allDistricts: "Uturere twose",

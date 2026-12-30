@@ -1,4 +1,4 @@
-import { BadgeCheck, MapPin, Search, Store } from "lucide-react";
+import { MapPin, Search, Store } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button, Container, EmptyState, PageHeader, Pagination, Spinner } from "../../components/ui";
@@ -28,7 +28,10 @@ export default function ShopsPage() {
     });
     if ("district" in changes) {
       saveLocation(changes);
-      if (!changes.district) next.set("district", "");
+      if (!changes.district) {
+        next.set("district", "");
+        ["sector", "cell", "village"].forEach((level) => next.delete(level));
+      }
     }
     setParams(next);
   }

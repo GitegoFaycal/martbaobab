@@ -16,11 +16,6 @@ export function uniqueSlug(value) {
   return `${base}-${randomBytes(3).toString("hex")}`;
 }
 
-export function orderReference() {
-  const stamp = Date.now().toString(36).toUpperCase();
-  return `LOCO-${stamp}-${randomBytes(2).toString("hex").toUpperCase()}`;
-}
-
 // Prisma returns Decimal objects; convert them (recursively) to numbers so
 // JSON responses carry plain values the frontend can format.
 export function serialize(value) {

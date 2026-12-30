@@ -3,7 +3,8 @@ import prisma from "../config/prisma.js";
 import { normalizePhone } from "../constants/rwanda.js";
 import { placeCentre } from "../services/geo.service.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { httpError, serialize, slugify, uniqueSlug } from "../utils/helpers.js";
+import { httpError, serialize } from "../utils/helpers.js";
+import { createShopFor, shopData, withShopSlot } from "../utils/shop-data.js";
 
 export const getStats = asyncHandler(async (req, res) => {
   const [
@@ -157,26 +158,6 @@ const adminShopSelect = {
   _count: { select: { listings: true } },
 };
 
-function shopData(body) {
-  return {
-    name: body.name,
-    description: body.description || null,
-    phone: normalizePhone(body.phone),
-    whatsapp: normalizePhone(body.whatsapp),
-    district: body.district,
-    city: body.district,
-    sector: body.sector || null,
-    cell: body.cell || null,
-    village: body.village || null,
-    ...(Number.isFinite(body.lat) && Number.isFinite(body.lng)
-      ? { lat: body.lat, lng: body.lng }
-      : (() => { const c = placeCentre({ district: body.district, sector: body.sector, cell: body.cell }); return { lat: c?.lat ?? null, lng: c?.lng ?? null }; })()),
-    address: body.address || null,
-    logoUrl: body.logoUrl || null,
-    coverUrl: body.coverUrl || null,
-  };
-}
-
 // Resolves the owner an admin picked: an existing user without a shop
 // (promoted to SELLER if needed) or a new seller account created here.
 async function resolveOwnerId(body, fallbackDistrict) {
@@ -196,6 +177,7 @@ async function resolveOwnerId(body, fallbackDistrict) {
         email: body.owner.email,
         phone,
         district: body.owner.district || fallbackDistrict || null,
+        ...placeCentre({ district: body.owner.district || fallbackDistrict }),
         passwordHash: await bcrypt.hash(body.owner.password, 12),
         role: "SELLER",
       },
@@ -223,18 +205,7 @@ export const createShopForOwner = asyncHandler(async (req, res) => {
   const body = req.validated.body;
   const ownerId = await resolveOwnerId(body, body.district);
 
-  const baseSlug = slugify(body.name);
-  const taken = await prisma.shop.findUnique({ where: { slug: baseSlug } });
-
-  const shop = await prisma.shop.create({
-    data: {
-      ...shopData(body),
-      slug: taken ? uniqueSlug(body.name) : baseSlug,
-      ownerId,
-      verified: true,
-    },
-    select: adminShopSelect,
-  });
+  const shop = await createShopFor(ownerId, body, { select: adminShopSelect, verified: true });
 
   return res.status(201).json({ success: true, message: "Shop created", shop: serialize(shop) });
 });
@@ -250,11 +221,9 @@ export const assignShopOwner = asyncHandler(async (req, res) => {
 
   const ownerId = await resolveOwnerId(req.validated.body, shop.district);
 
-  const updated = await prisma.shop.update({
-    where: { id: shop.id },
-    data: { ownerId },
-    select: adminShopSelect,
-  });
+  const updated = await withShopSlot(ownerId, (tx) =>
+    tx.shop.update({ where: { id: shop.id }, data: { ownerId }, select: adminShopSelect })
+  );
 
   if (shop.owner.email.endsWith(PLACEHOLDER_SUFFIX)) {
     await prisma.user.update({ where: { id: shop.owner.id }, data: { active: false } });

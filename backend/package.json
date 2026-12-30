@@ -12,7 +12,8 @@
     "db:seed": "node prisma/seed.js",
     "db:deploy": "node scripts/migrate.js",
     "vercel-build": "prisma generate && node scripts/migrate.js",
-    "db:demo": "node prisma/demo.js"
+    "db:demo": "node prisma/demo.js",
+    "test": "node --test test/"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

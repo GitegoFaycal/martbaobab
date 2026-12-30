@@ -2,6 +2,7 @@ import { BadgeCheck, Eye, ImageOff, Link2, MapPin, Phone, Store } from "lucide-r
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ListingCard, { listingWhatsapp } from "../../components/ListingCard";
+import DemoBadge from "../../components/DemoBadge";
 import WhatsAppIcon from "../../components/WhatsAppIcon";
 import { Badge, Breadcrumbs, Button, Container, EmptyState, Spinner } from "../../components/ui";
 import useFetch from "../../hooks/useFetch";
@@ -70,7 +71,7 @@ export default function ListingDetailPage() {
           </div>
 
           <div className="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm sm:p-8">
-            <h1 className="text-2xl font-black text-loco-ink sm:text-3xl">{listing.name}</h1>
+            <h1 className="text-2xl font-black text-loco-ink sm:text-3xl">{listing.name} <DemoBadge show={listing.shop?.owner?.demo} /></h1>
 
             <div className="mt-4 flex flex-wrap items-baseline gap-3">
               <strong className="text-3xl font-black text-loco-navy">{formatRWF(listing.price)}</strong>

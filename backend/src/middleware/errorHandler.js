@@ -5,49 +5,51 @@ export function notFoundHandler(req, res) {
   });
 }
 
-export function errorHandler(error, req, res, next) {
+// Prisma errors that have a clear meaning for the caller.
+const DATABASE_ERRORS = {
+  P2002: [409, "A record with this information already exists"],
+  P2003: [400, "A linked record does not exist"],
+  P2025: [404, "Record not found"],
+};
+
+// Express recognises error handlers by their four parameters.
+export function errorHandler(error, req, res, _next) {
+  const reply = (status, message) => res.status(status).json({ success: false, message });
+
   if (error.message?.includes("not allowed by CORS")) {
-    return res.status(403).json({
-      success: false,
-      message: "This origin is not allowed to access the LOCO API",
-    });
-  }
-
-  if (!error.status || error.status >= 500) {
-    console.error(error);
-  }
-
-  const isDatabaseConnectionError =
-    error.name === "PrismaClientInitializationError" ||
-    (typeof error.code === "string" && /^P10dd$/.test(error.code));
-
-  if (isDatabaseConnectionError) {
-    return res.status(503).json({
-      success: false,
-      message:
-        "The database is currently unavailable. Please try again shortly.",
-    });
+    return reply(403, "This origin is not allowed to access the LOCO API");
   }
 
   if (error.code === "LIMIT_FILE_SIZE") {
-    return res.status(400).json({
-      success: false,
-      message: "The photo is too large. Maximum size is 3 MB.",
-    });
+    return reply(400, "The photo is too large. Maximum size is 3 MB.");
   }
 
-  if (error.code === "P2002") {
-    return res.status(409).json({
-      success: false,
-      message: "A record with this information already exists",
-    });
+  if (error.type === "entity.parse.failed") {
+    return reply(400, "The request body is not valid JSON");
   }
 
-  return res.status(error.status || 500).json({
-    success: false,
-    message:
-      process.env.NODE_ENV === "production"
-        ? "An unexpected server error occurred"
-        : error.message || "An unexpected server error occurred",
-  });
+  if (Object.hasOwn(DATABASE_ERRORS, error.code ?? "")) {
+    return reply(...DATABASE_ERRORS[error.code]);
+  }
+
+  // 4xx messages are written for the person using the app: always show them.
+  if (error.status >= 400 && error.status < 500) {
+    return reply(error.status, error.message);
+  }
+
+  console.error(error);
+
+  if (
+    error.name === "PrismaClientInitializationError" ||
+    (typeof error.code === "string" && /^P10\d\d$/.test(error.code))
+  ) {
+    return reply(503, "The database is currently unavailable. Please try again shortly.");
+  }
+
+  return reply(
+    error.status || 500,
+    process.env.NODE_ENV === "production"
+      ? "An unexpected server error occurred"
+      : error.message || "An unexpected server error occurred"
+  );
 }

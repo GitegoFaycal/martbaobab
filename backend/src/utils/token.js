@@ -7,6 +7,7 @@ export function generateToken(user) {
     {
       sub: user.id,
       role: user.role,
+      ver: user.sessionVersion ?? 0,
     },
     process.env.JWT_SECRET,
     {

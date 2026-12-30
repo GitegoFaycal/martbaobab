@@ -84,16 +84,6 @@ export function formatPay(job, t) {
   return (t && t("jobs.payNegotiable")) || "Pay negotiable";
 }
 
-export const ORDER_STATUS = {
-  PENDING: { label: "Pending", tone: "amber" },
-  CONFIRMED: { label: "Confirmed", tone: "blue" },
-  PREPARING: { label: "Preparing", tone: "blue" },
-  READY: { label: "Ready", tone: "mint" },
-  OUT_FOR_DELIVERY: { label: "Out for delivery", tone: "mint" },
-  DELIVERED: { label: "Delivered", tone: "green" },
-  CANCELLED: { label: "Cancelled", tone: "red" },
-};
-
 export const APPLICATION_STATUS = {
   PENDING: { label: "Pending", tone: "amber" },
   SHORTLISTED: { label: "Shortlisted", tone: "blue" },
@@ -101,24 +91,9 @@ export const APPLICATION_STATUS = {
   REJECTED: { label: "Not selected", tone: "red" },
 };
 
-export function orderStatus(status, t) {
-  const base = ORDER_STATUS[status] || { label: status, tone: "amber" };
-  return { ...base, label: (t && t(`labels.orderStatus.${status}`)) || base.label };
-}
-
 export function applicationStatus(status, t) {
   const base = APPLICATION_STATUS[status] || { label: status, tone: "amber" };
   return { ...base, label: (t && t(`labels.applicationStatus.${status}`)) || base.label };
-}
-
-export const PAYMENT_PROVIDERS = {
-  MTN_MOMO: "MTN Mobile Money",
-  AIRTEL_MONEY: "Airtel Money",
-  CASH_ON_DELIVERY: "Cash on delivery",
-};
-
-export function paymentLabel(provider, t) {
-  return (t && t(`labels.payment.${provider}`)) || PAYMENT_PROVIDERS[provider] || provider;
 }
 
 export function toneClasses(tone) {

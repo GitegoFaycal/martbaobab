@@ -26,10 +26,10 @@ export const recordConnection = asyncHandler(async (req, res) => {
   if (listingId) {
     listing = await prisma.listing.findUnique({
       where: { id: String(listingId) },
-      select: { id: true, shop: { select: { ownerId: true } } },
+      select: { id: true, shop: { select: { ownerId: true, owner: { select: { active: true } } } } },
     });
 
-    if (!listing) {
+    if (!listing?.shop.owner.active) {
       throw httpError(404, "Listing not found");
     }
 

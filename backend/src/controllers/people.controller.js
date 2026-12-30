@@ -16,8 +16,6 @@ const personSelect = {
   sector: true,
   cell: true,
   village: true,
-  lat: true,
-  lng: true,
   headline: true,
   bio: true,
   skills: true,
@@ -25,6 +23,7 @@ const personSelect = {
   phone: true,
   role: true,
   createdAt: true,
+  demo: true,
   shops: {
     select: {
       id: true,
@@ -119,7 +118,7 @@ export const listPeople = asyncHandler(async (req, res) => {
     const { rows: page, total } = await pageByDistance({
       candidates,
       near,
-      coordsOf: (user) => user,
+      coordsOf: coarseCoords,
       paging,
       loadFull: (pageIds) => prisma.user.findMany({ where: { id: { in: pageIds } }, select: personSelect }),
     });
@@ -135,7 +134,7 @@ export const listPeople = asyncHandler(async (req, res) => {
     prisma.user.findMany({
       where,
       select: personSelect,
-      orderBy: [{ avatarUrl: { sort: "desc", nulls: "last" } }, { views: "desc" }, { createdAt: "desc" }],
+      orderBy: [{ avatarUrl: { sort: "desc", nulls: "last" } }, { views: "desc" }, { createdAt: "desc" }, { id: "asc" }],
       skip: paging.skip,
       take: paging.take,
     }),
@@ -176,7 +175,7 @@ export const getPerson = asyncHandler(async (req, res) => {
           include: {
             images: { orderBy: { position: "asc" }, take: 1 },
             category: { select: { name: true, slug: true } },
-            shop: { select: { name: true, slug: true, district: true, verified: true } },
+            shop: { select: { name: true, slug: true, district: true, verified: true, owner: { select: { demo: true } } } },
           },
           orderBy: [{ type: "desc" }, { createdAt: "desc" }],
           take: 12,
@@ -186,7 +185,7 @@ export const getPerson = asyncHandler(async (req, res) => {
       where: { employerId: person.id, status: "OPEN" },
       include: {
         category: { select: { id: true, name: true, slug: true, icon: true } },
-        employer: { select: { id: true, name: true, district: true } },
+        employer: { select: { id: true, name: true, district: true, demo: true } },
         _count: { select: { applications: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -203,6 +202,12 @@ export const getPerson = asyncHandler(async (req, res) => {
     jobs: serialize(jobs),
   });
 });
+
+// A person's pin may be their home: distances use a point rounded to about
+// 1 km, and the coordinates themselves are never returned.
+function coarseCoords({ lat, lng }) {
+  return lat == null || lng == null ? null : { lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 };
+}
 
 // Which of these people the current user has pressed Connect on.
 async function connectedSet(userId, sellerIds) {
@@ -222,8 +227,6 @@ function shapePerson(user) {
     name: user.name,
     avatarUrl: user.avatarUrl,
     district: user.district,
-    lat: user.lat ?? shop?.lat ?? null,
-    lng: user.lng ?? shop?.lng ?? null,
     sector: user.sector || shop?.sector || null,
     cell: user.cell || shop?.cell || null,
     village: user.village || shop?.village || null,
@@ -238,7 +241,7 @@ function shapePerson(user) {
     connections: user._count?.connectionsAsSeller ?? 0,
     whatsapp: shop?.whatsapp || shop?.phone || user.phone || null,
     verified: Boolean(shop?.verified),
-    sector: shop?.sector || null,
+    demo: user.demo,
     kind: shop ? "seller" : "specialist",
   };
 }

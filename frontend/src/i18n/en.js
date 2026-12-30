@@ -136,6 +136,7 @@ export default {
     anywhere: "Anywhere in Rwanda",
   },
   common: {
+    example: "Example",
     search: "Search",
     district: "District",
     allDistricts: "All districts",

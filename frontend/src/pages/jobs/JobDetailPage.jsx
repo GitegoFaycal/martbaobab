@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { apiRequest, fieldErrorsFrom } from "../../api/api";
+import DemoBadge from "../../components/DemoBadge";
 import JobCard from "../../components/JobCard";
 import WhatsAppIcon from "../../components/WhatsAppIcon";
 import { Badge, Breadcrumbs, Button, Container, EmptyState, Field, Input, Message, Spinner, Textarea } from "../../components/ui";
@@ -82,7 +83,7 @@ export default function JobDetailPage() {
           <article className="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-black text-loco-ink sm:text-3xl">{job.title}</h1>
+                <h1 className="text-2xl font-black text-loco-ink sm:text-3xl">{job.title} <DemoBadge show={job.employer?.demo} /></h1>
                 <p className="mt-1 text-sm text-gray-500">{t("jobs.postedBy", { name: job.employer.name, when: timeAgo(job.createdAt, t) })}</p>
               </div>
               <Badge tone={job.status === "OPEN" ? "mint" : "red"} className="text-sm">{statusLabel}</Badge>

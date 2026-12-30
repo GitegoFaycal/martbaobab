@@ -2,6 +2,7 @@ import { Banknote, CalendarDays, MapPin, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useT } from "../i18n";
 import { categoryImage } from "../lib/categoryImages";
+import DemoBadge from "./DemoBadge";
 import { formatPay, jobTypeLabel, timeAgo } from "../lib/format";
 
 // Job as a photo tile: the type-of-work photo sits behind a dark fade,
@@ -21,6 +22,8 @@ export default function JobCard({ job, compact = false }) {
       <span className={`pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold ${open ? "bg-loco-sky text-loco-navy-dark" : "bg-red-100 text-red-700"}`}>
         {open ? jobTypeLabel(job.jobType, t) : t(`jobs.${job.status.toLowerCase()}`)}
       </span>
+
+      <DemoBadge show={job.employer?.demo} className="pointer-events-none absolute left-3 top-3" />
 
       <div className="pointer-events-none relative p-4 text-white sm:p-5">
         <Link to={`/jobs/${job.slug}`} className="pointer-events-auto block pr-24 text-base font-black leading-snug drop-shadow">{job.title}</Link>

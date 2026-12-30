@@ -103,8 +103,6 @@ export function rankByDistance(rows, near, coordsOf) {
     .map((x) => ({ ...x.row, distanceKm: Math.round(x.km * 10) / 10 }));
 }
 
-export const NEAR_SCAN_LIMIT = 400;
-
 // Ids of the rows closest to `near`, ordered by distance, from a bounding
 // box in SQL. Only whitelisted tables; the result feeds a Prisma `id in`.
 const NEAR_TABLES = { Shop: '"Shop"', User: '"User"', Job: '"Job"' };

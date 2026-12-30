@@ -2,28 +2,13 @@ import bcrypt from "bcryptjs";
 import prisma from "../config/prisma.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { normalizePhone } from "../constants/rwanda.js";
+import { ownUserFields } from "../constants/user-fields.js";
+import { placeCentre } from "../services/geo.service.js";
 import {
   clearAuthenticationCookie,
   generateToken,
   setAuthenticationCookie,
 } from "../utils/token.js";
-
-export const publicUserFields = {
-  id: true,
-  name: true,
-  email: true,
-  phone: true,
-  role: true,
-  district: true,
-  headline: true,
-  bio: true,
-  skills: true,
-  avatarUrl: true,
-  active: true,
-  emailVerified: true,
-  createdAt: true,
-  updatedAt: true,
-};
 
 export const register = asyncHandler(async (req, res) => {
   const { name, email, phone, district, password, role } = req.validated.body;
@@ -54,10 +39,11 @@ export const register = asyncHandler(async (req, res) => {
       email,
       phone: normalizedPhone,
       district,
+      ...placeCentre({ district }),
       passwordHash,
       role,
     },
-    select: publicUserFields,
+    select: ownUserFields,
   });
 
   const token = generateToken(user);
@@ -108,10 +94,10 @@ export const login = asyncHandler(async (req, res) => {
 
   const user = await prisma.user.findUnique({
     where: { id: userWithPassword.id },
-    select: publicUserFields,
+    select: ownUserFields,
   });
 
-  const token = generateToken(user);
+  const token = generateToken(userWithPassword);
   setAuthenticationCookie(res, token);
 
   return res.status(200).json({

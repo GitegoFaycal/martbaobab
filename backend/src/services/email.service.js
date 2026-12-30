@@ -20,6 +20,14 @@ function createTransporter() {
   });
 }
 
+// Without SMTP, development prints the link to the console instead.
+export function emailIsConfigured() {
+  return hasSmtpConfiguration() || process.env.NODE_ENV !== "production";
+}
+
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
 export async function sendPasswordResetEmail({
   recipientEmail,
   recipientName,
@@ -78,7 +86,7 @@ export async function sendPasswordResetEmail({
         <div style="padding:28px;border:1px solid #f3ded6;border-top:0">
           <h2 style="color:#0b2a6f">Reset your password</h2>
 
-          <p>Hello ${recipientName},</p>
+          <p>Hello ${escapeHtml(recipientName)},</p>
 
           <p>
             A request was received to reset your LOCO password.

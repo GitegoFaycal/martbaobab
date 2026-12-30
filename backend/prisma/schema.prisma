@@ -100,6 +100,10 @@ model User {
   views               Int       @default(0)
   active              Boolean   @default(true)
   emailVerified       Boolean   @default(false)
+  // Raised on every password change, which ends older sessions.
+  sessionVersion      Int       @default(0)
+  // Showcase account: its content is labelled as an example.
+  demo                Boolean   @default(false)
   resetTokenHash      String?
   resetTokenExpiresAt DateTime?
   createdAt           DateTime  @default(now())

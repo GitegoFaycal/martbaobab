@@ -21,6 +21,15 @@ export const districtSchema = z.enum(DISTRICTS, {
   message: "Choose your district",
 });
 
+// Optional coordinates inside Rwanda; blank strings mean "not set".
+const coord = (min, max) =>
+  z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
+    z.number().min(min).max(max).optional()
+  );
+export const latSchema = coord(-3, -1);
+export const lngSchema = coord(28.5, 31);
+
 export const registerSchema = z.object({
   body: z.object({
     name: z
@@ -33,7 +42,9 @@ export const registerSchema = z.object({
       .string()
       .trim()
       .toLowerCase()
-      .email("Enter a valid email address"),
+      .email("Enter a valid email address")
+      // Reserved for accounts created by the seed scripts.
+      .refine((email) => !/[@.]loco\.rw$/.test(email), "Use your own email address"),
 
     phone: phoneSchema,
 

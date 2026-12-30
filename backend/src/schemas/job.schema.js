@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { latSchema, lngSchema } from "./auth.schema.js";
 import { DISTRICTS, RWANDA_PHONE_PATTERN } from "../constants/rwanda.js";
 
 const optionalText = (max) =>
@@ -19,8 +20,8 @@ export const jobSchema = z.object({
       categoryId: optionalText(80),
       district: z.enum(DISTRICTS, { message: "Choose a district in Rwanda" }),
       sector: optionalText(60),
-      lat: z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(v)), z.number().min(-3).max(-1).optional()),
-      lng: z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(v)), z.number().min(28.5).max(31).optional()),
+      lat: latSchema,
+      lng: lngSchema,
       jobType: z
         .enum(["DAILY", "CONTRACT", "PART_TIME", "FULL_TIME"])
         .default("DAILY"),

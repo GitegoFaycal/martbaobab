@@ -1,4 +1,4 @@
-import { Briefcase, Search, SlidersHorizontal, Store, Users } from "lucide-react";
+import { Briefcase, MapPin, Search, SlidersHorizontal, Store, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { buildQuery } from "../../api/api";
@@ -32,18 +32,29 @@ export default function PeopleFeed({ toolbar = null, place: placeProp = null, on
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("");
   const [showFilters, setShowFilters] = useState(false);
-  const [limit, setLimit] = useState(PAGE);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [people, setPeople] = useState([]);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text.trim()), 350);
     return () => clearTimeout(timer);
   }, [text]);
 
-  useEffect(() => setLimit(PAGE), [place, search, kind]);
+  useEffect(() => setPageNumber(1), [place, search, kind]);
 
-  const query = useMemo(() => buildQuery({ ...place, near: nearFor(place), search, kind, perPage: limit }), [place, search, kind, limit]);
+  const query = useMemo(() => buildQuery({ ...place, near: nearFor(place), search, kind, page: pageNumber, perPage: PAGE }), [place, search, kind, pageNumber]);
   const { data, loading } = useFetch(`/people${query}`);
-  const people = data?.people || [];
+
+  // "Show more" adds the next page to the ones already on screen.
+  useEffect(() => {
+    if (!data?.people) return;
+    setPeople((current) => {
+      if (data.pagination.page === 1) return data.people;
+      const seen = new Set(current.map((person) => person.id));
+      return [...current, ...data.people.filter((person) => !seen.has(person.id))];
+    });
+  }, [data]);
+
   const total = data?.pagination?.total ?? 0;
 
   const chips = [
@@ -138,9 +149,9 @@ export default function PeopleFeed({ toolbar = null, place: placeProp = null, on
           </div>
         )}
 
-        {people.length < total && (
+        {pageNumber < (data?.pagination?.totalPages ?? 1) && (
           <div className="mt-5 text-center">
-            <Button variant="outline" onClick={() => setLimit((current) => current + PAGE)} loading={loading}>{t("landing.showMore")}</Button>
+            <Button variant="outline" onClick={() => setPageNumber((current) => current + 1)} loading={loading}>{t("landing.showMore")}</Button>
           </div>
         )}
       </ListWrap>

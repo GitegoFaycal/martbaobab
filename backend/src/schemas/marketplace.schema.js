@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { latSchema, lngSchema, passwordSchema } from "./auth.schema.js";
 import { DISTRICTS, RWANDA_PHONE_PATTERN } from "../constants/rwanda.js";
 
 const optionalText = (max) =>
@@ -24,11 +25,6 @@ const imageUrls = z
   .optional()
   .default([]);
 
-
-// Optional coordinates inside Rwanda; blank strings mean "not set".
-const coord = (min, max) => z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(v)), z.number().min(min).max(max).optional());
-const latSchema = coord(-3, -1);
-const lngSchema = coord(28.5, 31);
 
 const shopFields = {
     name: z.string().trim().min(2, "Shop name is too short").max(80),
@@ -57,13 +53,7 @@ const ownerFields = {
       name: z.string().trim().min(2, "Owner name is too short").max(100),
       email: z.string().trim().toLowerCase().email("Enter a valid email address"),
       phone,
-      password: z
-        .string()
-        .min(8, "Password must contain at least 8 characters")
-        .max(72)
-        .regex(/[A-Z]/, "Password must contain an uppercase letter")
-        .regex(/[a-z]/, "Password must contain a lowercase letter")
-        .regex(/[0-9]/, "Password must contain a number"),
+      password: passwordSchema,
       district: district.optional().or(z.literal("")),
     })
     .optional(),
@@ -131,11 +121,5 @@ export const listingQuerySchema = z.object({
       .or(z.literal("")),
     page: z.coerce.number().int().min(1).optional(),
     perPage: z.coerce.number().int().min(1).max(48).optional(),
-  }),
-});
-
-export const idParamSchema = z.object({
-  params: z.object({
-    id: z.string().min(1),
   }),
 });

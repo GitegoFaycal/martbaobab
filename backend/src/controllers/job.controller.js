@@ -9,11 +9,12 @@ import {
   slugify,
   uniqueSlug,
 } from "../utils/helpers.js";
-import { nearestIds, pageByDistance, parseNear, placeCentre } from "../services/geo.service.js";
+import { coordsFor } from "../utils/shop-data.js";
+import { nearestIds, pageByDistance, parseNear } from "../services/geo.service.js";
 
 const jobCardInclude = {
   category: { select: { id: true, name: true, slug: true } },
-  employer: { select: { id: true, name: true, district: true } },
+  employer: { select: { id: true, name: true, district: true, demo: true } },
   _count: { select: { applications: true } },
 };
 
@@ -23,6 +24,7 @@ export const listJobs = asyncHandler(async (req, res) => {
 
   const where = {
     status: q.status || "OPEN",
+    employer: { active: true },
     ...(q.district ? { district: q.district } : {}),
     ...(q.jobType ? { jobType: q.jobType } : {}),
     ...(q.category ? { category: { slug: q.category } } : {}),
@@ -55,7 +57,7 @@ export const listJobs = asyncHandler(async (req, res) => {
     prisma.job.findMany({
       where,
       include: jobCardInclude,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip: paging.skip,
       take: paging.take,
     }),
@@ -75,12 +77,12 @@ export const getJob = asyncHandler(async (req, res) => {
     include: {
       ...jobCardInclude,
       employer: {
-        select: { id: true, name: true, district: true, createdAt: true },
+        select: { id: true, name: true, district: true, createdAt: true, active: true, demo: true },
       },
     },
   });
 
-  if (!job) {
+  if (!job?.employer.active) {
     throw httpError(404, "Job not found");
   }
 
@@ -101,6 +103,7 @@ export const getJob = asyncHandler(async (req, res) => {
     where: {
       id: { not: job.id },
       status: "OPEN",
+      employer: { active: true },
       OR: [{ district: job.district }, { categoryId: job.categoryId }],
     },
     include: jobCardInclude,
@@ -124,9 +127,7 @@ function jobData(body) {
     categoryId: body.categoryId || null,
     district: body.district,
     sector: body.sector || null,
-    ...(Number.isFinite(body.lat) && Number.isFinite(body.lng)
-      ? { lat: body.lat, lng: body.lng }
-      : (() => { const c = placeCentre({ district: body.district, sector: body.sector }); return { lat: c?.lat ?? null, lng: c?.lng ?? null }; })()),
+    ...coordsFor(body),
     jobType: body.jobType,
     payPeriod: body.payPeriod,
     payMin: body.payMin ?? null,
@@ -139,18 +140,16 @@ function jobData(body) {
   };
 }
 
+async function requireJobCategory(categoryId) {
+  if (!categoryId) return;
+  const category = await prisma.category.findUnique({ where: { id: categoryId } });
+  if (category?.kind !== "JOBS") throw httpError(400, "Choose a job category");
+}
+
 export const createJob = asyncHandler(async (req, res) => {
   const body = req.validated.body;
 
-  if (body.categoryId) {
-    const category = await prisma.category.findUnique({
-      where: { id: body.categoryId },
-    });
-
-    if (!category || category.kind !== "JOBS") {
-      throw httpError(400, "Choose a job category");
-    }
-  }
+  await requireJobCategory(body.categoryId);
 
   const baseSlug = slugify(body.title);
   const taken = await prisma.job.findUnique({ where: { slug: baseSlug } });
@@ -179,6 +178,8 @@ export const updateJob = asyncHandler(async (req, res) => {
   if (!existing) {
     throw httpError(404, "Job not found");
   }
+
+  await requireJobCategory(req.validated.body.categoryId);
 
   const job = await prisma.job.update({
     where: { id: existing.id },
@@ -228,7 +229,7 @@ export const listMyJobs = asyncHandler(async (req, res) => {
 });
 
 export const applyToJob = asyncHandler(async (req, res) => {
-  const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+  const job = await prisma.job.findFirst({ where: { id: req.params.id, employer: { active: true } } });
 
   if (!job || job.status !== "OPEN") {
     throw httpError(404, "This job is no longer open");

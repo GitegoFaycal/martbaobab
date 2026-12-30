@@ -35,7 +35,10 @@ export default function PeoplePage() {
     });
     if ("district" in changes) {
       saveLocation(changes);
-      if (!changes.district) next.set("district", "");
+      if (!changes.district) {
+        next.set("district", "");
+        ["sector", "cell", "village"].forEach((level) => next.delete(level));
+      }
     }
     setParams(next);
   }

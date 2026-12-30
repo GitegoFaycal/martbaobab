@@ -1,6 +1,7 @@
 import { BadgeCheck, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useT } from "../i18n";
+import DemoBadge from "./DemoBadge";
 import { placeLabel } from "../lib/locations";
 
 // A shop as a photo card: cover (or logo) as the background, name and
@@ -17,6 +18,8 @@ export default function ShopTile({ shop, className = "" }) {
         <span className="absolute inset-0 grid place-items-center bg-loco-sky/40 text-7xl font-black text-loco-navy">{shop.name.charAt(0)}</span>
       )}
       <span className="absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-transparent" />
+
+      <DemoBadge show={shop.owner?.demo} className="absolute left-2.5 top-2.5" />
 
       <span className="relative p-3 text-white">
         <strong className="flex items-center gap-1 text-base leading-tight drop-shadow"><span className="truncate">{shop.name}</span>{shop.verified && <BadgeCheck size={15} className="shrink-0 text-loco-sky" />}</strong>

@@ -9,7 +9,7 @@ LOCO is a Rwandan web app that connects buyers, sellers, workers and employers i
 | **Jobs** (`/jobs`) | Employers post daily or contract work (building sites, factories, farms, shops, homes). Workers apply with their phone number and get called. |
 | **People** (`/people`) | Profiles of the people behind LOCO: shop owners and specialists with a photo, what they do, skills and district. The landing page opens with people nearby. Anyone can add a headline, bio and skills to their profile to appear here. |
 
-Everything is local to Rwanda: the 30 districts, Rwandan phone numbers, RWF prices, and deals closed directly between people on WhatsApp. Shops and people carry their full place (district, sector, cell, village) and the search forms let buyers narrow down to their own village; a shop owner matches through their shop's place, a specialist through their profile. The landing page opens "near you": on a first visit the district is guessed from the network, and a **Use my location** button refines it to sector and cell from the device's GPS. The place is kept only on the device (localStorage), never on the account. Shops, people and jobs also carry coordinates: owners can pin the exact spot on a map (Leaflet + OpenStreetMap, loaded on demand) and, failing that, the centre of their sector or cell is used. With GPS on the device, lists accept `?near=lat,lng&radius=km`, rank by distance and show "x km away"; shop pages show a map and a directions link. The administrative tree (416 sectors, 2,149 cells, 14,837 villages) ships with the frontend in `frontend/src/data/rwanda-locations.json` (from the MIT-licensed `rwanda` dataset) and loads on demand.
+Everything is local to Rwanda: the 30 districts, Rwandan phone numbers, RWF prices, and deals closed directly between people on WhatsApp. Shops and people carry their full place (district, sector, cell, village) and the search forms let buyers narrow down to their own village; a shop owner matches through their shop's place, a specialist through their profile. The landing page opens "near you": on a first visit the district is guessed from the network, and a **Use my location** button refines it to sector and cell from the device's GPS. The place is remembered only on the device (localStorage), never on the account; searches send it to the API rounded to about 100 m, where it is neither stored nor logged by the app. Shops, people and jobs also carry coordinates: owners can pin the exact spot on a map (Leaflet + OpenStreetMap, loaded on demand) and, failing that, the centre of their sector or cell is used. With GPS on the device, lists accept `?near=lat,lng&radius=km`, rank by distance and show "x km away"; shop pages show a map and a directions link. The administrative tree (416 sectors, 2,149 cells, 14,837 villages) ships with the frontend in `frontend/src/data/rwanda-locations.json` (from the MIT-licensed `rwanda` dataset) and loads on demand.
 
 ## Stack
 
@@ -66,11 +66,11 @@ A connection is recorded each time a visitor taps **WhatsApp me** or the call bu
 
 ## Nationwide showcase data
 
-`backend/prisma/villages.js` (run by the build unless `SEED_VILLAGES=false`) fills every one of Rwanda's 14,837 villages with a shop and 3–4 products or services, a specialist in every second village and an open job in every fourth, all with coordinates near their cell centre. Accounts use the `@village.loco.rw` domain and the password `Village2026!`; `node prisma/villages.js --remove` deletes everything it created. Set `DEMO_WHATSAPP` to route every showcase WhatsApp button to one phone during demos.
+`backend/prisma/villages.js` (run by the build only with `SEED_VILLAGES=true`) fills every one of Rwanda's 14,837 villages with a shop and 3–4 products or services, a specialist in every second village and an open job in every fourth, all with coordinates near their cell centre. Accounts use the `@village.loco.rw` domain and are labelled "Example" on the site, never verified, and have no phone number; `node prisma/villages.js --remove` deletes everything it created. Set `DEMO_WHATSAPP` to route every showcase WhatsApp button to one phone during demos.
 
 ## Demo data
 
-A fresh database is filled with demo content on the first deployment (or with `npm run db:demo`, and `SEED_DEMO=true` forces it): 8 shops across Rwanda, 41 listings (new, second-hand and services with photos), 12 jobs and applications. Set `SEED_DEMO=false` to disable. Every demo account uses the password `Demo1234`, for example:
+A fresh database is filled with demo content on the first deployment (or with `npm run db:demo`, and `SEED_DEMO=true` forces it): 8 shops across Rwanda, 41 listings (new, second-hand and services with photos), 12 jobs and applications. Set `SEED_DEMO=false` to disable. Locally every demo account uses the password `Demo1234`. In production showcase and demo accounts cannot log in unless you set a private `DEMO_PASSWORD` in the backend project. For example:
 
 | Account | Role |
 | --- | --- |
@@ -89,8 +89,8 @@ The interface is available in Kinyarwanda, English and French. The language is d
 
 ## Roles
 
-- **Customer**: shop, order, post jobs, apply for jobs.
-- **Seller**: everything a customer can do, plus one shop with listings (new, second-hand, services) and shop orders.
+- **Customer**: shop, post jobs, apply for jobs.
+- **Seller**: everything a customer can do, plus one shop with listings (new, second-hand, services).
 - **Admin**: verify shops, enable or disable users, see marketplace statistics. Created by the seed script only.
 
 ## API routes
@@ -127,7 +127,7 @@ Create two Vercel projects from this repository.
 - Root directory: `backend`
 - Database: open the project's **Storage** tab and create or connect a **Prisma Postgres** (or Neon) database. The integration injects the connection variables. Do not add a manual `DATABASE_URL` that points at localhost
 - Environment variables: `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (first administrator), and the `SMTP_*` variables for password-reset email
-- `CLIENT_URL` is optional. The production frontend and its preview deployments are allowed by default; add other origins comma-separated
+- `CLIENT_URL` is optional. Only the production frontend is allowed by default; add other origins comma-separated (the first is used in password-reset links). Set `VERCEL_PREVIEW_PATTERN` to allow your own preview deployments
 - The build command (`npm run build`) generates the Prisma client, applies migrations and runs the idempotent seed, so a fresh database is ready after the first deployment. The same can be run by hand with `npm run db:deploy` from `backend`
 
 ### Frontend project
@@ -138,6 +138,15 @@ Create two Vercel projects from this repository.
 
 Authentication uses a `SameSite=None; Secure` cookie in production, so both projects must be served over HTTPS.
 
+## Checks
+
+```bash
+npm run lint
+TEST_DATABASE_URL=postgresql://martbaobab:martbaobab@localhost:5432/loco_test npm test
+```
+
+The API tests need an empty PostgreSQL database whose name ends in `_test`. Both run on every push (`.github/workflows/ci.yml`).
+
 ## Roadmap
 
-Photo upload, real MoMo and Airtel payment prompts, moto rider accounts and live delivery tracking, in-app chat, Kinyarwanda and French, reviews and ratings, seller subscriptions, SMS notifications, and multi-shop checkout.
+Reporting and account deletion, reviews and ratings, real MoMo and Airtel payment prompts, moto rider accounts and live delivery tracking, in-app chat, seller subscriptions, and SMS notifications.

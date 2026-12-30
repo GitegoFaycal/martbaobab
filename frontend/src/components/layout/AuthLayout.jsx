@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Spinner } from "../ui";
 import { Briefcase, Recycle, ShoppingBag, Truck } from "lucide-react";
 import { Link, Outlet } from "react-router-dom";
 import { useT } from "../../i18n";
@@ -48,7 +50,7 @@ export default function AuthLayout() {
             <LanguageSwitcher />
           </div>
           <div className="mb-4 hidden justify-end lg:flex"><LanguageSwitcher /></div>
-          <Outlet />
+          <Suspense fallback={<Spinner />}><Outlet /></Suspense>
           <p className="mt-6 text-center text-sm text-gray-500">
             <Link to="/" className="font-bold text-loco-navy hover:text-loco-blue">{t("auth.backTo")}</Link>
           </p>

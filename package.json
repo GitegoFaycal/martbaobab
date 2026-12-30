@@ -11,10 +11,13 @@
     "build": "npm run build --workspace frontend",
     "start": "npm run start --workspace backend",
     "db:migrate": "npm run db:migrate --workspace backend",
-    "db:seed": "npm run db:seed --workspace backend"
+    "db:seed": "npm run db:seed --workspace backend",
+    "lint": "oxlint",
+    "test": "npm test --workspace backend"
   },
   "devDependencies": {
     "concurrently": "^10.0.5",
+    "oxlint": "^1.100.0",
     "prisma": "^6.19.0"
   },
   "dependencies": {

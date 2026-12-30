@@ -1,13 +1,5 @@
 import { z } from "zod";
-import { districtSchema, phoneSchema } from "./auth.schema.js";
-
-const strongPassword = z
-  .string()
-  .min(8, "Password must contain at least 8 characters")
-  .max(72, "Password must not exceed 72 characters")
-  .regex(/[A-Z]/, "Password must contain an uppercase letter")
-  .regex(/[a-z]/, "Password must contain a lowercase letter")
-  .regex(/[0-9]/, "Password must contain a number");
+import { districtSchema, latSchema, lngSchema, passwordSchema, phoneSchema } from "./auth.schema.js";
 
 export const updateProfileSchema = z.object({
   body: z.object({
@@ -23,8 +15,8 @@ export const updateProfileSchema = z.object({
     sector: z.string().trim().max(60).optional().or(z.literal("")),
     cell: z.string().trim().max(60).optional().or(z.literal("")),
     village: z.string().trim().max(60).optional().or(z.literal("")),
-    lat: z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(v)), z.number().min(-3).max(-1).optional()),
-    lng: z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(v)), z.number().min(28.5).max(31).optional()),
+    lat: latSchema,
+    lng: lngSchema,
 
     avatarUrl: z
       .string()
@@ -53,7 +45,7 @@ export const changePasswordSchema = z.object({
         .string()
         .min(1, "Current password is required"),
 
-      newPassword: strongPassword,
+      newPassword: passwordSchema,
 
       confirmPassword: z
         .string()
@@ -92,7 +84,7 @@ export const resetPasswordSchema = z.object({
   body: z
     .object({
       token: z.string().min(1, "Reset token is required"),
-      password: strongPassword,
+      password: passwordSchema,
       confirmPassword: z
         .string()
         .min(1, "Confirm the new password"),

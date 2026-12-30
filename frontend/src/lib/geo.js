@@ -1,5 +1,5 @@
-// Finding the visitor's place. Everything stays on this device: the place is
-// kept in localStorage and never attached to the account.
+// Finding the visitor's place. It is kept in localStorage and never attached to
+// the account. Searches send it to the API rounded to about 100 m; it is not stored.
 import { apiRequest } from "../api/api";
 import { EMPTY_LOCATION, getSavedLocation, saveLocation } from "./locations";
 
@@ -32,7 +32,7 @@ export function nearFor(place) {
   const coords = getSavedCoords();
   if (!coords) return null;
   if (place?.district && place.district !== getSavedLocation().district) return null;
-  return `${coords.lat.toFixed(5)},${coords.lng.toFixed(5)}`;
+  return `${coords.lat.toFixed(3)},${coords.lng.toFixed(3)}`;
 }
 
 export function getLocationSource() {
@@ -81,7 +81,7 @@ export function detectByDevice() {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
-          const response = await apiRequest(`/whereami?lat=${latitude.toFixed(5)}&lng=${longitude.toFixed(5)}`);
+          const response = await apiRequest(`/whereami?lat=${latitude.toFixed(3)}&lng=${longitude.toFixed(3)}`);
           if (!response.place?.district) {
             reject(new Error(response.reason === "outside_rwanda" ? "outside" : "failed"));
             return;

@@ -1,4 +1,5 @@
 import { BadgeCheck, Eye, Link2, MapPin, Phone, Store } from "lucide-react";
+import DemoBadge from "../../components/DemoBadge";
 import WhatsAppIcon from "../../components/WhatsAppIcon";
 import { Link, useParams } from "react-router-dom";
 import ListingCard from "../../components/ListingCard";
@@ -47,7 +48,7 @@ export default function ShopPage() {
               )}
               <div className="min-w-0">
                 <h1 className="flex flex-wrap items-center gap-2 text-3xl font-black drop-shadow sm:text-4xl">
-                  {shop.name}
+                  {shop.name} <DemoBadge show={shop.owner?.demo} />
                   {shop.verified && <span className="inline-flex items-center gap-1 rounded-full bg-green-500/90 px-2.5 py-1 text-xs font-bold"><BadgeCheck size={14} /> {t("common.verified")}</span>}
                 </h1>
                 <p className="mt-1 flex items-center gap-1 text-sm text-white/85"><MapPin size={14} className="text-loco-sky" />{placeLabel(shop)}{shop.address ? ` · ${shop.address}` : ""}</p>

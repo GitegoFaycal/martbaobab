@@ -1,6 +1,7 @@
 import { BadgeCheck, Briefcase, Eye, Link2, MapPin, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useT } from "../i18n";
+import DemoBadge from "./DemoBadge";
 import ProfileActions from "./ProfileActions";
 import { placeLabel } from "../lib/locations";
 
@@ -47,6 +48,7 @@ export default function PersonCard({ person, compact = false }) {
 
       <div className="pointer-events-none relative p-4 text-white">
         <div className="pointer-events-auto flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <DemoBadge show={person.demo} />
           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 backdrop-blur">
             {shop ? <><Store size={11} /> {t("people.shopOwner")}</> : <><Briefcase size={11} /> {t("people.specialist")}</>}
           </span>

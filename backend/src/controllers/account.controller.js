@@ -4,33 +4,20 @@ import {
   randomBytes,
 } from "node:crypto";
 import prisma from "../config/prisma.js";
-import { sendPasswordResetEmail } from "../services/email.service.js";
+import { emailIsConfigured, sendPasswordResetEmail } from "../services/email.service.js";
 import { normalizePhone } from "../constants/rwanda.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { clearAuthenticationCookie } from "../utils/token.js";
-import { placeCentre } from "../services/geo.service.js";
+import { ownUserFields } from "../constants/user-fields.js";
+import { httpError } from "../utils/helpers.js";
+import { coordsFor } from "../utils/shop-data.js";
+import { clearAuthenticationCookie, generateToken, setAuthenticationCookie } from "../utils/token.js";
 
-const publicUserFields = {
-  id: true,
-  name: true,
-  email: true,
-  phone: true,
-  role: true,
-  district: true,
-  sector: true,
-  cell: true,
-  village: true,
-  lat: true,
-  lng: true,
-  headline: true,
-  bio: true,
-  skills: true,
-  avatarUrl: true,
-  active: true,
-  emailVerified: true,
-  createdAt: true,
-  updatedAt: true,
-};
+// CLIENT_URL may list several addresses; links use the first one.
+function webAddress() {
+  const [first] = (process.env.FRONTEND_URL || process.env.CLIENT_URL || "").split(",");
+  const fallback = process.env.NODE_ENV === "production" ? "https://martbaobab-frontend.vercel.app" : "http://localhost:5173";
+  return (first.trim() || fallback).replace(/\/$/, "");
+}
 
 function hashResetToken(token) {
   return createHash("sha256")
@@ -41,7 +28,7 @@ function hashResetToken(token) {
 export const updateProfile = asyncHandler(
   async (req, res) => {
     const { name, phone, district, sector, cell, village, lat, lng, avatarUrl, headline, bio, skills } = req.validated.body;
-    const centre = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : placeCentre({ district, sector, cell }) || { lat: null, lng: null };
+    const centre = coordsFor({ lat, lng, district, sector, cell });
     const normalizedPhone = normalizePhone(phone);
 
     if (normalizedPhone) {
@@ -82,7 +69,7 @@ export const updateProfile = asyncHandler(
         bio: bio || null,
         skills: [...new Set((skills || []).map((skill) => skill.trim()).filter(Boolean))],
       },
-      select: publicUserFields,
+      select: ownUserFields,
     });
 
     return res.status(200).json({
@@ -124,16 +111,20 @@ export const changePassword = asyncHandler(
       12
     );
 
-    await prisma.user.update({
+    const updated = await prisma.user.update({
       where: {
         id: user.id,
       },
       data: {
         passwordHash,
+        sessionVersion: { increment: 1 },
         resetTokenHash: null,
         resetTokenExpiresAt: null,
       },
     });
+
+    // Every other device is logged out; this one gets a fresh session.
+    setAuthenticationCookie(res, generateToken(updated));
 
     return res.status(200).json({
       success: true,
@@ -151,6 +142,11 @@ export const forgotPassword = asyncHandler(
       message:
         "If an account exists for that email address, password-reset instructions have been prepared.",
     };
+
+    // Checked before the lookup so the answer is the same for every address.
+    if (!emailIsConfigured()) {
+      throw httpError(503, "Password reset by email is not available right now. Please try again later.");
+    }
 
     const user = await prisma.user.findUnique({
       where: {
@@ -185,10 +181,7 @@ export const forgotPassword = asyncHandler(
       },
     });
 
-    const frontendUrl =
-      process.env.FRONTEND_URL ||
-      process.env.CLIENT_URL ||
-      "http://localhost:5173";
+    const frontendUrl = webAddress();
 
     const resetUrl =
       `${frontendUrl}/reset-password?token=` +
@@ -214,12 +207,6 @@ export const forgotPassword = asyncHandler(
           resetTokenHash: null,
           resetTokenExpiresAt: null,
         },
-      });
-
-      return res.status(503).json({
-        success: false,
-        message:
-          "Password-reset email could not be prepared. Please try again later.",
       });
     }
 
@@ -266,6 +253,7 @@ export const resetPassword = asyncHandler(
       },
       data: {
         passwordHash,
+        sessionVersion: { increment: 1 },
         resetTokenHash: null,
         resetTokenExpiresAt: null,
       },

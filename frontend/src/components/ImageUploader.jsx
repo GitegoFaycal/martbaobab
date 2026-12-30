@@ -158,7 +158,6 @@ export default function ImageUploader({
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
         multiple={max > 1}
-        capture="environment"
         className="hidden"
         onChange={(event) => {
           handleFiles(event.target.files);

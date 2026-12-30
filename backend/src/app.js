@@ -3,7 +3,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import authRoutes from "./routes/auth.routes.js";
 import accountRoutes from "./routes/account.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
@@ -34,8 +34,6 @@ app.set("trust proxy", 1);
 const defaultOrigins = [
   "http://localhost:5173",
   "https://martbaobab-frontend.vercel.app",
-  "https://loco-frontend.vercel.app",
-  "https://loco-rw.vercel.app",
 ];
 
 const allowedOrigins = [
@@ -46,12 +44,11 @@ const allowedOrigins = [
     .filter(Boolean),
 ];
 
-// Vercel preview deployments of the frontend, e.g.
-// https://loco-frontend-git-feature-x-user.vercel.app
-const vercelPreviewPattern = new RegExp(
-  process.env.VERCEL_PREVIEW_PATTERN ||
-    "^https://(martbaobab|loco)-frontend-[a-z0-9-]+\\.vercel\\.app$"
-);
+// Preview deployments are off by default: anyone can register a vercel.app name
+// that looks like ours, so a pattern must be set on purpose.
+const vercelPreviewPattern = process.env.VERCEL_PREVIEW_PATTERN
+  ? new RegExp(process.env.VERCEL_PREVIEW_PATTERN)
+  : null;
 
 function isAllowedOrigin(origin) {
   if (!origin) {
@@ -62,7 +59,7 @@ function isAllowedOrigin(origin) {
     return true;
   }
 
-  return vercelPreviewPattern.test(origin);
+  return Boolean(vercelPreviewPattern?.test(origin));
 }
 
 app.use(
@@ -77,17 +74,6 @@ app.use(
     credentials: true,
   })
 );
-
-const authRateLimit = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many attempts. Please try again in a few minutes.",
-  },
-});
 
 const writeRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -109,6 +95,10 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+// Visitors' coordinates stay out of the request log.
+morgan.token("url", (req) =>
+  (req.originalUrl || req.url).replace(/([?&](?:lat|lng|near)=)[^&]*/g, "$1-")
+);
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
 app.get("/api/health", async (req, res) => {
@@ -129,7 +119,7 @@ app.get("/api/health", async (req, res) => {
   });
 });
 
-app.use("/api/auth", authRateLimit, authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/accounts", accountRoutes);
 app.use("/api/categories", categoryRouter);
 app.use("/api/locations", locationRouter);

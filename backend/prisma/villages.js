@@ -3,7 +3,7 @@
 // placed at their cell's centre with a small offset. Idempotent and resumable
 // (createMany with skipDuplicates). Accounts use the @village.loco.rw domain
 // so they can be told apart and removed: `node prisma/villages.js --remove`.
-// SEED_VILLAGES=false skips it; DEMO_WHATSAPP routes every demo WhatsApp
+// Runs only with SEED_VILLAGES=true; DEMO_WHATSAPP routes every demo WhatsApp
 // button to one number for stakeholder demos.
 import "dotenv/config";
 import { createRequire } from "node:module";
@@ -12,6 +12,7 @@ import { PrismaClient } from "@prisma/client";
 import { applyDatabaseUrl } from "../src/config/database-url.js";
 import { normalizePhone } from "../src/constants/rwanda.js";
 import { placeCentre } from "../src/services/geo.service.js";
+import { LOCKED } from "./secure-showcase.js";
 import { slugify } from "../src/utils/helpers.js";
 
 const require = createRequire(import.meta.url);
@@ -38,14 +39,14 @@ const LAST = ["Mugisha", "Uwase", "Niyonzima", "Mukamana", "Habimana", "Ingabire
 // ---------- shop blueprints ----------
 // products: [name, price, unit, condition, originalPrice]
 const SHOP_TYPES = [
-  { kind: "Alimentation", name: (f, l, v) => `Alimentation ${v}`, headline: "Grocery shop", category: "food-groceries", products: [["Sugar 1kg", 1500, "kg"], ["Cooking oil 1L", 3200, "bottle"], ["Rice 5kg", 7500, "bag"], ["Inyange milk 1L", 1200, "bottle"], ["Bar soap", 600, "piece"], ["Maize flour 5kg", 4500, "bag"], ["Salt 1kg", 500, "kg"], ["Bread", 800, "loaf"], ["Fanta 500ml", 700, "bottle"], ["Airtime bundle", 1000, "card"], ["Charcoal sack", 14000, "sack"], ["Cooking gas 12kg refill", 15500, "refill"]] },
+  { kind: "Alimentation", name: (_f, _l, v) => `Alimentation ${v}`, headline: "Grocery shop", category: "food-groceries", products: [["Sugar 1kg", 1500, "kg"], ["Cooking oil 1L", 3200, "bottle"], ["Rice 5kg", 7500, "bag"], ["Inyange milk 1L", 1200, "bottle"], ["Bar soap", 600, "piece"], ["Maize flour 5kg", 4500, "bag"], ["Salt 1kg", 500, "kg"], ["Bread", 800, "loaf"], ["Fanta 500ml", 700, "bottle"], ["Airtime bundle", 1000, "card"], ["Charcoal sack", 14000, "sack"], ["Cooking gas 12kg refill", 15500, "refill"]] },
   { kind: "Boutique", name: (f, l) => `${l} Boutique`, headline: "Clothing and shoes", category: "clothing-shoes", products: [["Kitenge dress (made to measure)", 12000, "piece"], ["Men's shirt", 8000, "piece"], ["Jeans", 15000, "pair"], ["Sandals", 4500, "pair"], ["School uniform set", 18000, "set"], ["Sports shoes", 25000, "pair"], ["Baby clothes set", 9000, "set"]] },
-  { kind: "Hardware", name: (f, l, v) => `${v} Hardware`, headline: "Building materials and tools", category: "building-materials", products: [["Cement 50kg (CIMERWA)", 13500, "bag"], ["Iron sheet 28 gauge (3m)", 11000, "sheet"], ["Nails 1kg", 2500, "kg"], ["Hoe", 6000, "piece"], ["Paint 20L white (Sadolin)", 68000, "bucket"], ["Wheelbarrow", 45000, "piece"], ["PVC pipe 3m", 6500, "piece"]] },
+  { kind: "Hardware", name: (_f, _l, v) => `${v} Hardware`, headline: "Building materials and tools", category: "building-materials", products: [["Cement 50kg (CIMERWA)", 13500, "bag"], ["Iron sheet 28 gauge (3m)", 11000, "sheet"], ["Nails 1kg", 2500, "kg"], ["Hoe", 6000, "piece"], ["Paint 20L white (Sadolin)", 68000, "bucket"], ["Wheelbarrow", 45000, "piece"], ["PVC pipe 3m", 6500, "piece"]] },
   { kind: "Phone shop", name: (f, l) => `${l} Phone Shop`, headline: "Phones, airtime and accessories", category: "phones-electronics", products: [["Phone charger type-C", 4500, "piece"], ["Earphones", 3500, "pair"], ["Tecno Spark 20 (used, 128GB)", 95000, "piece", "USED", 145000], ["Power bank 10,000mAh", 12000, "piece"], ["SIM card and airtime", 1000, "card"], ["Solar lamp with phone charging", 9500, "piece"], ["Itel keypad phone", 18000, "piece"]] },
   { kind: "Salon", name: (f) => `${f} Salon`, headline: "Hair salon and barber", category: "salon-barber", service: true, products: [["Haircut", 2000, "visit"], ["Braids", 8000, "visit"], ["Manicure and pedicure", 3000, "visit"], ["Hair relaxing", 6000, "visit"], ["Beard trim", 1500, "visit"]] },
-  { kind: "Fresh market", name: (f, l, v) => `${v} Fresh Market`, headline: "Fresh produce from local farms", category: "fresh-produce", products: [["Tomatoes 1kg", 1200, "kg"], ["Irish potatoes 10kg", 6500, "bag"], ["Bananas (bunch)", 3000, "bunch"], ["Avocados (5 pieces)", 1500, "pack"], ["Eggs (tray of 30)", 4500, "tray"], ["Cabbage", 500, "piece"], ["Dry beans 1kg", 1300, "kg"], ["Passion fruit 1kg", 2000, "kg"]] },
+  { kind: "Fresh market", name: (_f, _l, v) => `${v} Fresh Market`, headline: "Fresh produce from local farms", category: "fresh-produce", products: [["Tomatoes 1kg", 1200, "kg"], ["Irish potatoes 10kg", 6500, "bag"], ["Bananas (bunch)", 3000, "bunch"], ["Avocados (5 pieces)", 1500, "pack"], ["Eggs (tray of 30)", 4500, "tray"], ["Cabbage", 500, "piece"], ["Dry beans 1kg", 1300, "kg"], ["Passion fruit 1kg", 2000, "kg"]] },
   { kind: "Second-hand store", name: (f, l) => `${l} Second-hand`, headline: "Good-as-new items at low prices", category: "furniture", products: [["Sofa set (used)", 120000, "set", "USED", 250000], ["Bicycle (used)", 45000, "piece", "USED", 90000], ["Mattress 1.5m (used)", 25000, "piece", "USED", 60000], ["Wooden table (used)", 18000, "piece", "USED", 40000], ["Laptop HP (used)", 180000, "piece", "USED", 350000], ["Jeans (used)", 5000, "pair", "USED", 15000]] },
-  { kind: "Moto & delivery", name: (f, l) => `${f} Moto Services`, headline: "Moto rides and parcel delivery", category: "moto-delivery", service: true, products: [["Moto ride within the village", 500, "ride"], ["Ride to the sector office", 1000, "ride"], ["Parcel delivery", 1500, "delivery"], ["Market shopping run", 2000, "errand"]] },
+  { kind: "Moto & delivery", name: (f) => `${f} Moto Services`, headline: "Moto rides and parcel delivery", category: "moto-delivery", service: true, products: [["Moto ride within the village", 500, "ride"], ["Ride to the sector office", 1000, "ride"], ["Parcel delivery", 1500, "delivery"], ["Market shopping run", 2000, "errand"]] },
   { kind: "Home & kitchen", name: (f, l) => `${l} Home Store`, headline: "Kitchenware and household goods", category: "home-kitchen", products: [["Saucepan set (5 pieces)", 22000, "set"], ["Plastic chairs (set of 4)", 16000, "set"], ["Jerrycan 20L", 2500, "piece"], ["Thermos flask", 7500, "piece"], ["Mosquito net", 6000, "piece"], ["Bucket 20L", 2000, "piece"]] },
   { kind: "Beauty shop", name: (f) => `${f} Beauty Shop`, headline: "Cosmetics and personal care", category: "beauty-care", products: [["Body lotion 400ml", 3500, "bottle"], ["Vaseline 250ml", 2500, "jar"], ["Hair oil", 3000, "bottle"], ["Perfume", 9000, "bottle"], ["Toothpaste 100ml", 1500, "tube"]] },
 ];
@@ -97,12 +98,6 @@ function villages() {
   return out;
 }
 
-function phoneFor(n) {
-  // 0780xxxxxx .. valid pattern, sequential, clearly a demo block
-  const prefix = ["078", "079", "072", "073"][n % 4];
-  return normalizePhone(`${prefix}0${String(100000 + n).slice(-6)}`);
-}
-
 function imageUrl(categorySlug) {
   return `${WEB}/categories/${categorySlug}.jpg`;
 }
@@ -146,7 +141,7 @@ export async function seedVillages() {
   console.log(`Seeding village showcase: ${all.length} villages (${existing} accounts so far)...`);
 
   const categories = Object.fromEntries((await prisma.category.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id]));
-  const passwordHash = await bcrypt.hash("Village2026!", 10);
+  const passwordHash = process.env.DEMO_PASSWORD ? await bcrypt.hash(process.env.DEMO_PASSWORD, 10) : LOCKED;
 
   // 1. People: an owner per village, a specialist every second village.
   const users = [];
@@ -162,14 +157,14 @@ export async function seedVillages() {
     const type = SHOP_TYPES[i % SHOP_TYPES.length];
     const ownerEmail = `owner${i}@${DOMAIN}`;
     const ownerName = `${first} ${last}`;
-    users.push({ name: ownerName, email: ownerEmail, phone: phoneFor(i), passwordHash, role: "SELLER", district: place.district, sector: place.sector, cell: place.cell, village: place.village, lat, lng, headline: `${type.headline} in ${place.village}`, avatarUrl: avatarUrl(ownerName), views: between(r, 15, 600), emailVerified: true, createdAt: daysAgo(r, 90) });
+    users.push({ name: ownerName, email: ownerEmail, demo: true, passwordHash, role: "SELLER", district: place.district, sector: place.sector, cell: place.cell, village: place.village, lat, lng, headline: `${type.headline} in ${place.village}`, avatarUrl: avatarUrl(ownerName), views: between(r, 15, 600), emailVerified: true, createdAt: daysAgo(r, 90) });
     const entry = { i, place, r, first, last, lat, lng, type, ownerEmail, ownerName };
     if (i % 2 === 1) {
       const sp = SPECIALISTS[Math.floor(i / 2) % SPECIALISTS.length];
       const sFirst = pick(r, FIRST);
       const sLast = pick(r, LAST);
       const name = `${sFirst} ${sLast}`;
-      users.push({ name, email: `spec${i}@${DOMAIN}`, phone: phoneFor(100000 + i), passwordHash, role: "CUSTOMER", district: place.district, sector: place.sector, cell: place.cell, village: place.village, lat: lat != null ? +(lat + jitter()).toFixed(6) : null, lng: lng != null ? +(lng + jitter()).toFixed(6) : null, headline: `${sp[1]} in ${place.village}`, bio: `${sp[0]} based in ${place.village}, ${place.sector}. Available in ${place.district} and nearby sectors. Call or WhatsApp to agree a price.`, skills: sp[2], avatarUrl: avatarUrl(name), views: between(r, 10, 400), emailVerified: true, createdAt: daysAgo(r, 90) });
+      users.push({ name, email: `spec${i}@${DOMAIN}`, demo: true, passwordHash, role: "CUSTOMER", district: place.district, sector: place.sector, cell: place.cell, village: place.village, lat: lat != null ? +(lat + jitter()).toFixed(6) : null, lng: lng != null ? +(lng + jitter()).toFixed(6) : null, headline: `${sp[1]} in ${place.village}`, bio: `${sp[0]} based in ${place.village}, ${place.sector}. Available in ${place.district} and nearby sectors. Call or WhatsApp to agree a price.`, skills: sp[2], avatarUrl: avatarUrl(name), views: between(r, 10, 400), emailVerified: true, createdAt: daysAgo(r, 90) });
       entry.specialistEmail = `spec${i}@${DOMAIN}`;
       entry.specialist = sp;
     }
@@ -191,8 +186,7 @@ export async function seedVillages() {
       name,
       slug: `${slugify(name)}-${slugify(e.place.cell)}-${e.i}`,
       description: `${e.type.headline} serving ${e.place.village} and the rest of ${e.place.cell} cell, ${e.place.sector}. Open every day. Message us on WhatsApp and collect in the shop or ask for moto delivery.`,
-      phone: phoneFor(e.i),
-      whatsapp: DEMO_WHATSAPP || phoneFor(e.i),
+      whatsapp: DEMO_WHATSAPP,
       city: e.place.district,
       district: e.place.district,
       sector: e.place.sector,
@@ -201,7 +195,7 @@ export async function seedVillages() {
       lat: e.lat,
       lng: e.lng,
       coverUrl: imageUrl(e.type.category),
-      verified: e.r() < 0.4,
+      verified: false,
       ownerId: idByEmail.get(e.ownerEmail),
       createdAt: daysAgo(e.r, 90),
     };
@@ -282,7 +276,7 @@ export async function seedVillages() {
       payMin: j[4],
       payMax: j[5],
       workersNeeded: j[6],
-      contactPhone: DEMO_WHATSAPP || phoneFor(e.i),
+      contactPhone: DEMO_WHATSAPP,
       status: "OPEN",
       categoryId,
       employerId,
@@ -294,7 +288,7 @@ export async function seedVillages() {
 
   // 5. A few WhatsApp connections per shop so counters are not all zero.
   const connections = [];
-  plan.forEach((e, idx) => {
+  plan.forEach((e) => {
     const sellerId = idByEmail.get(e.ownerEmail);
     if (!sellerId) return;
     const n = between(e.r, 0, 3);

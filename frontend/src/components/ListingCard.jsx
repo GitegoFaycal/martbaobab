@@ -4,6 +4,7 @@ import { useT } from "../i18n";
 import { discountPercent, formatRWF } from "../lib/format";
 import { recordConnection } from "../lib/connect";
 import { whatsappLink } from "../lib/rwanda";
+import DemoBadge from "./DemoBadge";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 export function listingWhatsapp(listing, t) {
@@ -42,6 +43,7 @@ export default function ListingCard({ listing }) {
       </Link>
 
       <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+        <DemoBadge show={listing.shop?.owner?.demo} />
         {listing.condition === "USED" && <span className="rounded-full bg-loco-navy/90 px-2 py-0.5 text-[11px] font-bold text-white">{t("common.secondHand")}</span>}
         {listing.type === "SERVICE" && <span className="rounded-full bg-loco-sky px-2 py-0.5 text-[11px] font-bold text-loco-navy-dark">{t("common.service")}</span>}
         {discount > 0 && <span className="rounded-full bg-loco-blue px-2 py-0.5 text-[11px] font-bold text-white">-{discount}%</span>}

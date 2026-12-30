@@ -34,14 +34,6 @@ export const PROVINCES = {
 
 export const DISTRICTS = Object.values(PROVINCES).flat().sort();
 
-export function provinceOf(district) {
-  return (
-    Object.entries(PROVINCES).find(([, districts]) =>
-      districts.includes(district)
-    )?.[0] || null
-  );
-}
-
 // Rwandan mobile numbers: 07X XXX XXXX, optionally with +250 / 250 prefix.
 // Spaces, dashes and brackets between digits are allowed (the forms show
 // numbers as "078 123 4567"); normalizePhone strips them.

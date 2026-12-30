@@ -1,0 +1,7 @@
+{
+  "plugins": ["react"],
+  "env": { "browser": true, "node": true, "es2024": true },
+  "categories": { "correctness": "error" },
+  "rules": { "no-undef": "error", "no-unused-vars": "error", "react/rules-of-hooks": "error", "react/set-state-in-effect": "off", "react/purity": "off", "react/exhaustive-deps": "off" },
+  "ignorePatterns": ["**/dist/**"]
+}

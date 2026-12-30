@@ -1,16 +1,14 @@
 import prisma from "../config/prisma.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { normalizePhone } from "../constants/rwanda.js";
-import { nearestIds, pageByDistance, parseNear, placeCentre } from "../services/geo.service.js";
+import { nearestIds, pageByDistance, parseNear } from "../services/geo.service.js";
 import {
   httpError,
   paginate,
   paginationMeta,
   placeWhere,
   serialize,
-  slugify,
-  uniqueSlug,
 } from "../utils/helpers.js";
+import { createShopFor, shopData } from "../utils/shop-data.js";
 
 const shopSelect = {
   id: true,
@@ -31,40 +29,16 @@ const shopSelect = {
   address: true,
   verified: true,
   createdAt: true,
-  owner: { select: { id: true, name: true, views: true, _count: { select: { connectionsAsSeller: true } } } },
+  owner: { select: { id: true, name: true, demo: true, views: true, _count: { select: { connectionsAsSeller: true } } } },
   _count: { select: { listings: true } },
 };
-
-function shopData(body) {
-  return {
-    name: body.name,
-    description: body.description || null,
-    phone: normalizePhone(body.phone),
-    whatsapp: normalizePhone(body.whatsapp),
-    district: body.district,
-    city: body.district,
-    sector: body.sector || null,
-    cell: body.cell || null,
-    village: body.village || null,
-    ...coordsFor(body),
-    address: body.address || null,
-    logoUrl: body.logoUrl || null,
-    coverUrl: body.coverUrl || null,
-  };
-}
-
-// Pinned spot if given, otherwise the centre of the place.
-function coordsFor(body) {
-  if (Number.isFinite(body.lat) && Number.isFinite(body.lng)) return { lat: body.lat, lng: body.lng };
-  const centre = placeCentre({ district: body.district, sector: body.sector, cell: body.cell });
-  return { lat: centre?.lat ?? null, lng: centre?.lng ?? null };
-}
 
 export const listShops = asyncHandler(async (req, res) => {
   const { search } = req.query;
   const paging = paginate(req.query);
 
   const where = {
+    owner: { active: true },
     ...placeWhere(req.query),
     ...(search
       ? { name: { contains: String(search), mode: "insensitive" } }
@@ -89,7 +63,7 @@ export const listShops = asyncHandler(async (req, res) => {
     prisma.shop.findMany({
       where,
       select: shopSelect,
-      orderBy: [{ verified: "desc" }, { createdAt: "desc" }],
+      orderBy: [{ verified: "desc" }, { createdAt: "desc" }, { id: "asc" }],
       skip: paging.skip,
       take: paging.take,
     }),
@@ -104,8 +78,8 @@ export const listShops = asyncHandler(async (req, res) => {
 });
 
 export const getShop = asyncHandler(async (req, res) => {
-  const shop = await prisma.shop.findUnique({
-    where: { slug: req.params.slug },
+  const shop = await prisma.shop.findFirst({
+    where: { slug: req.params.slug, owner: { active: true } },
     select: shopSelect,
   });
 
@@ -140,26 +114,7 @@ export const getMyShop = asyncHandler(async (req, res) => {
 });
 
 export const createShop = asyncHandler(async (req, res) => {
-  const existing = await prisma.shop.findFirst({
-    where: { ownerId: req.user.id },
-  });
-
-  if (existing) {
-    throw httpError(409, "You already have a shop. Edit it instead.");
-  }
-
-  const body = req.validated.body;
-  const baseSlug = slugify(body.name);
-  const taken = await prisma.shop.findUnique({ where: { slug: baseSlug } });
-
-  const shop = await prisma.shop.create({
-    data: {
-      ...shopData(body),
-      slug: taken ? uniqueSlug(body.name) : baseSlug,
-      ownerId: req.user.id,
-    },
-    select: shopSelect,
-  });
+  const shop = await createShopFor(req.user.id, req.validated.body, { select: shopSelect });
 
   return res.status(201).json({
     success: true,

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import PublicOnlyRoute from "./components/auth/PublicOnlyRoute";
@@ -5,39 +6,42 @@ import RoleRoute from "./components/auth/RoleRoute";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import AuthLayout from "./components/layout/AuthLayout";
-import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
-import AdminShopPage from "./pages/admin/AdminShopPage";
-import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
-import LoginPage from "./pages/auth/LoginPage";
-import RegisterPage from "./pages/auth/RegisterPage";
-import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import { Spinner } from "./components/ui";
 import HomePage from "./pages/HomePage";
-import ApplicationsPage from "./pages/jobs/ApplicationsPage";
-import HiringPage from "./pages/jobs/HiringPage";
-import JobDetailPage from "./pages/jobs/JobDetailPage";
-import JobFormPage from "./pages/jobs/JobFormPage";
-import JobsPage from "./pages/jobs/JobsPage";
-import ListingDetailPage from "./pages/marketplace/ListingDetailPage";
-import ListingsPage from "./pages/marketplace/ListingsPage";
-import ShopPage from "./pages/marketplace/ShopPage";
-import ShopsPage from "./pages/marketplace/ShopsPage";
-import NotFoundPage from "./pages/NotFoundPage";
-import ConnectionsPage from "./pages/people/ConnectionsPage";
-import PeoplePage from "./pages/people/PeoplePage";
-import PersonPage from "./pages/people/PersonPage";
-import ChangePasswordPage from "./pages/profile/ChangePasswordPage";
-import EditProfilePage from "./pages/profile/EditProfilePage";
-import ProfilePage from "./pages/profile/ProfilePage";
-import ListingFormPage from "./pages/seller/ListingFormPage";
-import SellerDashboardPage from "./pages/seller/SellerDashboardPage";
-import ShopFormPage from "./pages/seller/ShopFormPage";
-import UnauthorizedPage from "./pages/UnauthorizedPage";
+
+// Loaded when first visited; only the landing page ships up front.
+const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
+const AdminShopPage = lazy(() => import("./pages/admin/AdminShopPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/auth/ForgotPasswordPage"));
+const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/auth/RegisterPage"));
+const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage"));
+const ApplicationsPage = lazy(() => import("./pages/jobs/ApplicationsPage"));
+const HiringPage = lazy(() => import("./pages/jobs/HiringPage"));
+const JobDetailPage = lazy(() => import("./pages/jobs/JobDetailPage"));
+const JobFormPage = lazy(() => import("./pages/jobs/JobFormPage"));
+const JobsPage = lazy(() => import("./pages/jobs/JobsPage"));
+const ListingDetailPage = lazy(() => import("./pages/marketplace/ListingDetailPage"));
+const ListingsPage = lazy(() => import("./pages/marketplace/ListingsPage"));
+const ShopPage = lazy(() => import("./pages/marketplace/ShopPage"));
+const ShopsPage = lazy(() => import("./pages/marketplace/ShopsPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const ConnectionsPage = lazy(() => import("./pages/people/ConnectionsPage"));
+const PeoplePage = lazy(() => import("./pages/people/PeoplePage"));
+const PersonPage = lazy(() => import("./pages/people/PersonPage"));
+const ChangePasswordPage = lazy(() => import("./pages/profile/ChangePasswordPage"));
+const EditProfilePage = lazy(() => import("./pages/profile/EditProfilePage"));
+const ProfilePage = lazy(() => import("./pages/profile/ProfilePage"));
+const ListingFormPage = lazy(() => import("./pages/seller/ListingFormPage"));
+const SellerDashboardPage = lazy(() => import("./pages/seller/SellerDashboardPage"));
+const ShopFormPage = lazy(() => import("./pages/seller/ShopFormPage"));
+const UnauthorizedPage = lazy(() => import("./pages/UnauthorizedPage"));
 
 function MainLayout({ children }) {
   return (
     <>
       <Header />
-      {children}
+      <Suspense fallback={<main className="min-h-[75vh] bg-loco-ice py-10"><Spinner /></main>}>{children}</Suspense>
       <Footer />
     </>
   );

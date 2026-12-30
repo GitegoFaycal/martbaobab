@@ -20,7 +20,7 @@ import {
 
 const prisma = new PrismaClient({ datasourceUrl: applyDatabaseUrl() || undefined });
 
-export const DEMO_PASSWORD = "Demo1234";
+export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "Demo1234";
 
 const USERS = [
   // Sellers
@@ -358,7 +358,6 @@ async function seedContent() {
   }
 
   console.log(`Demo data ready: ${USERS.length} accounts, ${SHOPS.length} shops, ${Object.keys(listings).length} listings, ${JOBS.length} jobs, ${APPLICATIONS.length} applications.`);
-  console.log(`Demo accounts use the password "${DEMO_PASSWORD}" (e.g. jeanne@demo.loco.rw, diane@demo.loco.rw).`);
 }
 
 // Deterministic pseudo-random so re-runs produce the same numbers.

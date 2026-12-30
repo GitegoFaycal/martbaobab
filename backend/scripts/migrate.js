@@ -39,9 +39,16 @@ function migrateDeploy() {
   }
 }
 
+// Never publish code whose database changes were not applied: failing here
+// keeps the previous deployment online.
 try {
   migrateDeploy();
+} catch {
+  console.error("Database migration failed; stopping the build.");
+  process.exit(1);
+}
 
+try {
   execFileSync(process.execPath, ["prisma/seed.js"], {
     stdio: "inherit",
     env: process.env,
@@ -69,22 +76,22 @@ try {
     env: process.env,
   });
 
-  // Nationwide showcase: a shop, people and jobs in every village.
-  // SEED_VILLAGES=false disables; `node prisma/villages.js --remove` cleans up.
-  if (process.env.SEED_VILLAGES !== "false") {
+  // Nationwide showcase, only on request (SEED_VILLAGES=true).
+  // `node prisma/villages.js --remove` deletes it.
+  if (process.env.SEED_VILLAGES === "true") {
     execFileSync(process.execPath, ["prisma/villages.js"], {
       stdio: "inherit",
       env: process.env,
     });
   }
-} catch (error) {
-  console.error("");
-  console.error("==================================================");
-  console.error("Database setup failed. The API will report the");
-  console.error("database as unavailable until the connection is fixed.");
-  console.error("==================================================");
-
-  // On Vercel, keep the deployment alive so the health check can explain
-  // the problem; locally, fail fast.
-  process.exit(process.env.VERCEL ? 0 : 1);
+} catch {
+  // Seeds are optional content: on Vercel the API still goes live without them.
+  console.error("Seeding failed; see the error above.");
+  if (!process.env.VERCEL) process.exitCode = 1;
 }
+
+// Runs even when a seed failed, so showcase accounts are never left open.
+execFileSync(process.execPath, ["prisma/secure-showcase.js"], {
+  stdio: "inherit",
+  env: process.env,
+});

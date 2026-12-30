@@ -31,6 +31,7 @@ const listingInclude = {
       verified: true,
       logoUrl: true,
       ownerId: true,
+      owner: { select: { active: true, demo: true } },
     },
   },
 };
@@ -63,6 +64,7 @@ const listInclude = {
       lat: true,
       lng: true,
       verified: true,
+      owner: { select: { demo: true } },
     },
   },
 };
@@ -71,54 +73,26 @@ export const listListings = asyncHandler(async (req, res) => {
   const q = req.validated.query;
   const paging = paginate(q);
 
+  const contains = { contains: q.search, mode: "insensitive" };
   const where = {
-    active: true,
-    shop: { is: {} },
-    ...(q.condition ? { condition: q.condition } : {}),
-    ...(q.type ? { type: q.type } : {}),
-    ...(q.category ? { category: { slug: q.category } } : {}),
-    ...(q.shop ? { shop: { slug: q.shop } } : {}),
-    ...(placeFilter(q)),
-    ...(q.minPrice != null || q.maxPrice != null
-      ? {
-          price: {
-            ...(q.minPrice != null ? { gte: q.minPrice } : {}),
-            ...(q.maxPrice != null ? { lte: q.maxPrice } : {}),
-          },
-        }
-      : {}),
-    ...(q.search
-      ? {
-          OR: [
-            { name: { contains: q.search, mode: "insensitive" } },
-            { description: { contains: q.search, mode: "insensitive" } },
-            { shop: { name: { contains: q.search, mode: "insensitive" } } },
-          ],
-        }
-      : {}),
-  };
-
-  // Two OR blocks cannot coexist on one level; merge district + search safely.
-  if (q.district && !finerPlace(q) && q.search) {
-    where.AND = [
+    AND: [
+      { active: true, shop: { owner: { active: true } } },
       placeFilter(q),
-      {
-        OR: [
-          { name: { contains: q.search, mode: "insensitive" } },
-          { description: { contains: q.search, mode: "insensitive" } },
-          { shop: { name: { contains: q.search, mode: "insensitive" } } },
-        ],
-      },
-    ];
-    delete where.OR;
-  }
+      ...(q.condition ? [{ condition: q.condition }] : []),
+      ...(q.type ? [{ type: q.type }] : []),
+      ...(q.category ? [{ category: { slug: q.category } }] : []),
+      ...(q.shop ? [{ shop: { slug: q.shop } }] : []),
+      ...(q.minPrice != null ? [{ price: { gte: q.minPrice } }] : []),
+      ...(q.maxPrice != null ? [{ price: { lte: q.maxPrice } }] : []),
+      ...(q.search ? [{ OR: [{ name: contains }, { description: contains }, { shop: { name: contains } }] }] : []),
+    ],
+  };
 
   const near = parseNear(q);
   if (near) {
     // Nearest first: bounding box on the shop in SQL, exact distance after.
-    const { is, ...shopRest } = where.shop || {};
     const shopIds = await nearestIds(prisma, "Shop", near, 600);
-    const nearWhere = { ...where, shop: { ...shopRest, ...(is || {}), id: { in: shopIds } } };
+    const nearWhere = { AND: [...where.AND, { shopId: { in: shopIds } }] };
     const candidates = shopIds.length ? await prisma.listing.findMany({ where: nearWhere, select: { id: true, shop: { select: { lat: true, lng: true } } }, take: 3000 }) : [];
     const { rows, total } = await pageByDistance({
       candidates,
@@ -134,7 +108,7 @@ export const listListings = asyncHandler(async (req, res) => {
     prisma.listing.findMany({
       where,
       include: listInclude,
-      orderBy: sortFor(q.sort),
+      orderBy: [sortFor(q.sort), { id: "asc" }],
       skip: paging.skip,
       take: paging.take,
     }),
@@ -154,7 +128,7 @@ export const getListing = asyncHandler(async (req, res) => {
     include: listingInclude,
   });
 
-  if (!listing || !listing.active) {
+  if (!listing || !listing.active || !listing.shop.owner.active) {
     throw httpError(404, "Listing not found");
   }
 
@@ -166,11 +140,12 @@ export const getListing = asyncHandler(async (req, res) => {
     where: {
       id: { not: listing.id },
       active: true,
+      shop: { owner: { active: true } },
       OR: [{ categoryId: listing.categoryId }, { shopId: listing.shopId }],
     },
     include: {
       images: { orderBy: { position: "asc" }, take: 1 },
-      shop: { select: { name: true, slug: true, district: true, sector: true, cell: true, village: true } },
+      shop: { select: { name: true, slug: true, district: true, sector: true, cell: true, village: true, owner: { select: { demo: true } } } },
     },
     orderBy: { createdAt: "desc" },
     take: 8,
@@ -244,6 +219,13 @@ async function findEditableListing(req) {
   return existing;
 }
 
+// The category decides whether a listing is a service.
+async function listingType(body) {
+  const category = await prisma.category.findUnique({ where: { id: body.categoryId } });
+  if (!category || category.kind === "JOBS") throw httpError(400, "Choose a goods or services category");
+  return category.kind === "SERVICES" ? "SERVICE" : body.type;
+}
+
 function listingData(body, shop) {
   return {
     name: body.name,
@@ -268,7 +250,8 @@ export const listMyListings = asyncHandler(async (req, res) => {
     where: { shopId: shop.id },
     include: {
       _count: { select: { connections: true } },
-      images: { orderBy: { position: "asc" }, take: 1 },
+      // All photos: the edit form saves back exactly what it receives.
+      images: { orderBy: { position: "asc" } },
       category: { select: { name: true, slug: true } },
     },
     orderBy: { createdAt: "desc" },
@@ -281,13 +264,7 @@ export const createListing = asyncHandler(async (req, res) => {
   const shop = await resolveShop(req);
   const body = req.validated.body;
 
-  const category = await prisma.category.findUnique({
-    where: { id: body.categoryId },
-  });
-
-  if (!category || category.kind === "JOBS") {
-    throw httpError(400, "Choose a goods or services category");
-  }
+  const type = await listingType(body);
 
   const baseSlug = slugify(body.name);
   const taken = await prisma.listing.findUnique({ where: { slug: baseSlug } });
@@ -295,7 +272,7 @@ export const createListing = asyncHandler(async (req, res) => {
   const listing = await prisma.listing.create({
     data: {
       ...listingData(body, shop),
-      type: category.kind === "SERVICES" ? "SERVICE" : body.type,
+      type,
       slug: taken ? uniqueSlug(body.name) : baseSlug,
       shopId: shop.id,
       images: {
@@ -320,11 +297,13 @@ export const updateListing = asyncHandler(async (req, res) => {
   const body = req.validated.body;
   const existing = await findEditableListing(req);
   const shop = existing.shop;
+  const type = await listingType(body);
 
   const listing = await prisma.listing.update({
     where: { id: existing.id },
     data: {
       ...listingData(body, shop),
+      type,
       images: {
         deleteMany: {},
         create: body.imageUrls.map((url, position) => ({
