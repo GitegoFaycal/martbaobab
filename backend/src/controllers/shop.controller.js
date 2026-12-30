@@ -1,4 +1,5 @@
 import prisma from "../config/prisma.js";
+import { INDUSTRIES } from "../constants/industries.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { nearestIds, pageByDistance, parseNear } from "../services/geo.service.js";
 import {
@@ -15,6 +16,7 @@ const shopSelect = {
   name: true,
   slug: true,
   description: true,
+  industry: true,
   logoUrl: true,
   coverUrl: true,
   phone: true,
@@ -43,6 +45,7 @@ export const listShops = asyncHandler(async (req, res) => {
     ...(search
       ? { name: { contains: String(search), mode: "insensitive" } }
       : {}),
+    ...(req.query.industry ? { industry: String(req.query.industry) } : {}),
     // ?contact=1: only shops that can be messaged.
     ...(req.query.contact ? { OR: [{ whatsapp: { not: null } }, { phone: { not: null } }] } : {}),
   };
@@ -77,6 +80,27 @@ export const listShops = asyncHandler(async (req, res) => {
     shops: serialize(shops),
     pagination: paginationMeta(total, paging),
   });
+});
+
+// GET /api/industries[?district&sector&cell&village] -> dealers per business
+// sector in that place, with a few names. `unsorted` have not chosen one.
+export const listIndustries = asyncHandler(async (req, res) => {
+  const shops = await prisma.shop.findMany({
+    where: { owner: { active: true }, ...placeWhere(req.query) },
+    select: { name: true, industry: true },
+    orderBy: [{ verified: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+  });
+
+  const industries = new Map(INDUSTRIES.map((key) => [key, { key, dealers: 0, names: [] }]));
+  let unsorted = 0;
+  for (const { name, industry } of shops) {
+    const entry = industries.get(industry);
+    if (!entry) { unsorted += 1; continue; }
+    entry.dealers += 1;
+    if (entry.names.length < 3) entry.names.push(name);
+  }
+
+  return res.status(200).json({ success: true, industries: [...industries.values()], unsorted });
 });
 
 export const getShop = asyncHandler(async (req, res) => {

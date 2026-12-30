@@ -13,6 +13,8 @@ export function shopData(body) {
   return {
     name: body.name,
     description: body.description || null,
+    // Left as it is when the form did not send it.
+    industry: body.industry === undefined ? undefined : body.industry || null,
     phone: normalizePhone(body.phone),
     whatsapp: normalizePhone(body.whatsapp),
     district: body.district,

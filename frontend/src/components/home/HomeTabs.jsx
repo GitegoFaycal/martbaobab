@@ -1,9 +1,9 @@
-import { Handshake, Map, Store, Users } from "lucide-react";
+import { Handshake, LayoutGrid, Store, Users } from "lucide-react";
 import { useRef } from "react";
 import { useT } from "../../i18n";
 
 export const HOME_TABS = ["market", "people", "dealers", "sectors"];
-const ICONS = { market: Store, people: Users, dealers: Handshake, sectors: Map };
+const ICONS = { market: Store, people: Users, dealers: Handshake, sectors: LayoutGrid };
 
 // The landing page switch. One pill slides behind the four equal tabs; arrow
 // keys, Home and End move between them.

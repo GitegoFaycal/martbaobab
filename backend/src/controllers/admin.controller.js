@@ -143,6 +143,7 @@ const adminShopSelect = {
   description: true,
   logoUrl: true,
   coverUrl: true,
+  industry: true,
   phone: true,
   whatsapp: true,
   district: true,

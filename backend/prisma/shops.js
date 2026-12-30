@@ -538,6 +538,20 @@ const SHOPS = [
   },
 ];
 
+// Business sector (src/constants/industries.js) of each kind of shop above.
+const KINDS_BY_INDUSTRY = {
+  groceries: ["Supermarket", "Grocery store"],
+  electronics: ["Electronics and home appliances", "Electronics"],
+  fashion: ["Clothing shop", "Fashion store", "Clothing brand store", "Fashion house", "Men's suits and formal wear", "Women's fashion", "Clothing brand", "Tailoring and outfitters", "Fashion and accessories", "Jewellery", "Jewellery and accessories", "Fashion and shopping centre"],
+  sports: ["Sportswear and equipment"],
+  beauty: ["Cosmetics shop", "Health and beauty store", "Nail and beauty salon", "Salon and spa", "Hair products and salon", "Natural hair salon and products", "Natural hair products"],
+  food: ["Coffee roaster", "Butchery and deli", "Bakery", "Bakery and café", "Pastry shop", "Dairy products", "Milk and dairy outlet", "Rwandan coffee"],
+  home: ["Furniture and home decor", "Mattresses and foam products", "Glassware and kitchenware", "Home appliances and furniture"],
+  hardware: ["Water pumps, solar and hardware", "Hardware store", "Tools and hardware"],
+  kids: ["Baby products"],
+};
+const industryOf = (kind) => Object.keys(KINDS_BY_INDUSTRY).find((key) => KINDS_BY_INDUSTRY[key].includes(kind)) || null;
+
 // Gives a shop its bundled cover and logo when it has none yet.
 async function seedShopImages(db, shop) {
   const data = {};
@@ -561,6 +575,7 @@ async function seedShopImages(db, shop) {
 export async function seedShops(db = prisma) {
   let created = 0;
   let pictured = 0;
+  let sorted = 0;
 
   for (const entry of SHOPS) {
     const existing = await db.shop.findUnique({
@@ -568,6 +583,9 @@ export async function seedShops(db = prisma) {
       select: { id: true, slug: true, ownerId: true, coverUrl: true, logoUrl: true },
     });
     if (existing) {
+      // Only when nobody has chosen a business sector yet.
+      const { count } = await db.shop.updateMany({ where: { id: existing.id, industry: null }, data: { industry: industryOf(entry.kind) } });
+      sorted += count;
       if (await seedShopImages(db, existing)) pictured += 1;
       continue;
     }
@@ -594,6 +612,7 @@ export async function seedShops(db = prisma) {
         name: entry.name,
         slug: entry.slug,
         description: entry.description,
+        industry: industryOf(entry.kind),
         phone: normalizePhone(entry.phone),
         whatsapp: normalizePhone(entry.whatsapp),
         city: entry.district,
@@ -608,7 +627,7 @@ export async function seedShops(db = prisma) {
     if (await seedShopImages(db, shop)) pictured += 1;
   }
 
-  console.log(`Real shops ready: ${SHOPS.length} listed, ${created} created, ${pictured} given images.`);
+  console.log(`Real shops ready: ${SHOPS.length} listed, ${created} created, ${pictured} given images, ${sorted} given a business sector.`);
 }
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/").split("/").pop());

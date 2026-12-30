@@ -13,12 +13,14 @@ import {
   Input,
   Message,
   PageHeader,
+  Select,
   Spinner,
   Textarea,
 } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
 import useFetch from "../../hooks/useFetch";
 import { useT } from "../../i18n";
+import { INDUSTRIES } from "../../lib/industries";
 import { formatPhoneForDisplay } from "../../lib/rwanda";
 
 // Sellers edit their own shop. With `admin`, an administrator creates or
@@ -37,6 +39,7 @@ export default function ShopFormPage({ admin = false }) {
   const [form, setForm] = useState({
     name: "",
     description: "",
+    industry: "",
     phone: admin ? "" : formatPhoneForDisplay(user?.phone) || "",
     whatsapp: "",
     district: admin ? "" : user?.district || "",
@@ -59,6 +62,7 @@ export default function ShopFormPage({ admin = false }) {
       setForm({
         name: existing.name || "",
         description: existing.description || "",
+        industry: existing.industry || "",
         phone: formatPhoneForDisplay(existing.phone) || "",
         whatsapp: formatPhoneForDisplay(existing.whatsapp) || "",
         district: existing.district || "",
@@ -144,6 +148,13 @@ export default function ShopFormPage({ admin = false }) {
 
             <Field label="Shop name" htmlFor="name" error={errors.name}>
               <Input id="name" name="name" value={form.name} onChange={handleChange} placeholder="e.g. Mama Jeanne Boutique, Kimironko Hardware" error={errors.name} required />
+            </Field>
+
+            <Field label="Business sector" htmlFor="industry" error={errors.industry} hint="Buyers browsing this sector will find the shop.">
+              <Select id="industry" name="industry" value={form.industry} onChange={handleChange} error={errors.industry} required>
+                <option value="">Choose a business sector</option>
+                {INDUSTRIES.map((key) => <option key={key} value={key}>{t(`industries.${key}`)}</option>)}
+              </Select>
             </Field>
 
             <Field label="What does the shop sell?" htmlFor="description" optional error={errors.description}>

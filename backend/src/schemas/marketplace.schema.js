@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { latSchema, lngSchema, passwordSchema } from "./auth.schema.js";
+import { INDUSTRIES } from "../constants/industries.js";
 import { DISTRICTS, RWANDA_PHONE_PATTERN } from "../constants/rwanda.js";
 
 const optionalText = (max) =>
@@ -29,6 +30,7 @@ const imageUrls = z
 const shopFields = {
     name: z.string().trim().min(2, "Shop name is too short").max(80),
     description: optionalText(1000),
+    industry: z.enum(INDUSTRIES, { message: "Choose a business sector from the list" }).optional().or(z.literal("")),
     phone,
     whatsapp: optionalText(20),
     district,

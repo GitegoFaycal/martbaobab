@@ -19,6 +19,7 @@ import { useT } from "../i18n";
 import UseMyLocation from "../components/UseMyLocation";
 import { detectByNetwork, nearFor } from "../lib/geo";
 import { buildQuery } from "../api/api";
+import { INDUSTRIES } from "../lib/industries";
 import { getSavedLocation, locationLabel, saveLocation } from "../lib/locations";
 
 const TAB_KEY = "loco.homeTab";
@@ -50,8 +51,15 @@ export default function HomePage() {
   function changeTab(next) {
     setTab(next);
     const search = new URLSearchParams(params);
+    search.delete("industry");
     if (next === "people") search.delete("tab"); else search.set("tab", next);
     setParams(search, { replace: true });
+  }
+
+  // The open business sector is part of the address, so "back" closes it.
+  const industry = INDUSTRIES.includes(params.get("industry")) ? params.get("industry") : "";
+  function changeIndustry(next) {
+    setParams(next ? { tab: "sectors", industry: next } : { tab: "sectors" });
   }
 
   const [place, setPlace] = useState(getSavedLocation);
@@ -84,7 +92,7 @@ export default function HomePage() {
 
       {tab === "people" && <PeopleFeed place={place} onPlaceChange={changePlace} />}
       {tab === "dealers" && <DealersFeed place={place} onPlaceChange={changePlace} />}
-      {tab === "sectors" && <SectorsExplorer place={place} onPlaceChange={changePlace} onOpen={changeTab} />}
+      {tab === "sectors" && <SectorsExplorer place={place} onPlaceChange={changePlace} industry={industry} onIndustryChange={changeIndustry} />}
       {tab === "market" && (
         <>
           <div className="bg-white"><Container className="pb-5"><Hero place={place} onPlaceChange={changePlace} /></Container></div>

@@ -5,6 +5,7 @@ import usePages from "../../hooks/usePages";
 import { useT } from "../../i18n";
 import { recordConnection } from "../../lib/connect";
 import { nearFor } from "../../lib/geo";
+import { INDUSTRY_ICONS } from "../../lib/industries";
 import { EMPTY_LOCATION, placeLabel } from "../../lib/locations";
 import { whatsappLink } from "../../lib/rwanda";
 import DemoBadge from "../DemoBadge";
@@ -17,6 +18,7 @@ function DealerCard({ shop }) {
   const t = useT();
   const whatsapp = whatsappLink(shop.whatsapp || shop.phone, t("dealers.prefill", { shop: shop.name }));
   const reach = (channel) => recordConnection({ personId: shop.owner?.id, channel });
+  const SectorIcon = INDUSTRY_ICONS[shop.industry];
   const action = "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold";
 
   return (
@@ -36,6 +38,7 @@ function DealerCard({ shop }) {
           {shop.verified && <BadgeCheck size={17} aria-label={t("common.verified")} className="ml-1 inline text-loco-sky-dark" />}
         </h3>
         <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-gray-500"><MapPin size={13} className="shrink-0 text-loco-blue" /><span className="truncate">{placeLabel(shop)}</span></p>
+        {SectorIcon && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-gray-500"><SectorIcon size={13} className="shrink-0 text-loco-blue" /><span className="truncate">{t(`industries.${shop.industry}`)}</span></p>}
         {shop.description && <p className="mt-2 line-clamp-2 text-sm text-gray-600">{shop.description}</p>}
 
         <div className="mt-auto flex gap-2 pt-4">
@@ -48,7 +51,7 @@ function DealerCard({ shop }) {
   );
 }
 
-export default function DealersFeed({ place, onPlaceChange }) {
+export default function DealersFeed({ place, onPlaceChange, industry = "" }) {
   const t = useT();
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
@@ -59,7 +62,7 @@ export default function DealersFeed({ place, onPlaceChange }) {
     return () => clearTimeout(timer);
   }, [text]);
 
-  const { items, total, loading, error, hasMore, showMore } = usePages("/shops", "shops", { ...place, near: nearFor(place), search, contact: reachable ? "1" : "" }, 12);
+  const { items, total, loading, error, hasMore, showMore } = usePages("/shops", "shops", { ...place, near: nearFor(place), search, industry, contact: reachable ? "1" : "" }, 12);
 
   return (
     <section>

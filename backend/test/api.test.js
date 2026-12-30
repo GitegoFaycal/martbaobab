@@ -110,23 +110,29 @@ test("disabling a seller hides their shop, listings and jobs", async () => {
   for (const path of ["/listings?search=hidden", "/jobs?search=hidden", "/shops?search=hidden"]) assert.equal((await call("GET", path)).json.pagination.total, 0);
 });
 
-test("sectors count active dealers and jobs, and shops can be filtered by contact", async () => {
+test("business sectors count active dealers, and shops filter by sector and contact", async () => {
   const { token, id } = await signUp("SELLER");
-  const at = { district: "Rulindo", sector: "Shyorongi" }; // This sector has no centre point of its own.
-  await call("POST", "/shops", { token, body: { ...shopBody("Shyorongi Shop"), ...at } });
-  await call("POST", "/jobs", { token, body: { title: "Farm work", description: "Harvest beans for one week.", district: "Rulindo" } });
-  const { json } = await call("GET", "/sectors?district=Rulindo");
-  const area = json.areas.find((a) => a.name === "Shyorongi");
-  assert.deepEqual([area.shops, area.jobs, json.unplaced.jobs], [1, 0, 1]);
-  assert.ok(area.lat < -1 && area.lng > 29);
-  const all = (await call("GET", "/sectors")).json;
-  assert.equal(all.areas.length, 30);
-  assert.equal(all.areas.find((a) => a.name === "Rulindo").shops, 1);
-  assert.equal((await call("GET", "/sectors?district=Nowhere")).status, 400);
-  const total = async (q) => (await call("GET", `/shops?district=Rulindo${q}`)).json.pagination.total;
-  assert.equal(await total("&contact=1"), 1);
+  const body = { ...shopBody("Rulindo Tailor"), district: "Rulindo" };
+  const count = async () => {
+    const { industries, unsorted } = (await call("GET", `/industries?district=Rulindo&t=${Math.random()}`)).json;
+    return { fashion: industries.find((i) => i.key === "fashion"), unsorted, size: industries.length };
+  };
+  const total = async (q) => (await call("GET", `/shops?district=Rulindo&t=${Math.random()}${q}`)).json.pagination.total;
+
+  assert.equal((await call("POST", "/shops", { token, body: { ...body, industry: "nonsense" } })).status, 400);
+  assert.equal((await call("POST", "/shops", { token, body })).status, 201);
+  assert.deepEqual([(await count()).fashion.dealers, (await count()).unsorted], [0, 1]);
+
+  assert.equal((await call("PATCH", "/shops/me", { token, body: { ...body, industry: "fashion" } })).json.shop.industry, "fashion");
+  // A form that does not know the field must not erase it.
+  assert.equal((await call("PATCH", "/shops/me", { token, body })).json.shop.industry, "fashion");
+  assert.deepEqual(await count(), { fashion: { key: "fashion", dealers: 1, names: ["Rulindo Tailor"] }, unsorted: 0, size: 14 });
+  assert.deepEqual([await total("&industry=fashion"), await total("&industry=food"), await total("&contact=1")], [1, 0, 1]);
+
   await prisma.shop.updateMany({ where: { ownerId: id }, data: { phone: null } });
-  assert.deepEqual([await total(""), await total("&contact=1&page=1")], [1, 0]);
+  assert.equal(await total("&contact=1"), 0);
+  await prisma.user.update({ where: { id }, data: { active: false } });
+  assert.equal((await count()).fashion.dealers, 0);
 });
 
 test("changing the password ends other sessions but not this one", async () => {

@@ -49,7 +49,7 @@ const personSelect = {
 
 // A "person" on LOCO is anyone who offers something locally: a shop owner,
 // or someone who described what they do in their profile.
-export function publicPeopleWhere(q = {}) {
+function publicPeopleWhere(q = {}) {
   const base = {
     active: true,
     OR: [{ shops: { some: {} } }, { headline: { not: null } }],

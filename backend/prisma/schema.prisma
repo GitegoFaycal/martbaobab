@@ -142,6 +142,7 @@ model Shop {
   name        String
   slug        String   @unique
   description String?
+  industry    String? // Business sector: a key from src/constants/industries.js
   logoUrl     String?
   coverUrl    String?
   phone       String?
@@ -165,6 +166,7 @@ model Shop {
 
   @@index([district])
   @@index([district, sector])
+  @@index([industry])
   @@index([lat, lng])
 }
 
